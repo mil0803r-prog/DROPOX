@@ -500,7 +500,7 @@ function vGastos(el) {
 }
 
 // ── Calculadora ──
-const CALC_DEF = { nombre: '', precio: 0, costo: 0, flete: 0, empaque: 0, comCod: 0, comExtra: 0, cpa: 0, devol: 0, ventas: 0, usarPlat: true, usarFijos: true, usarUnicos: true, margen: 0, admModo: 'auto', admManual: 0 };
+const CALC_DEF = { nombre: '', precio: 0, costo: 0, flete: 0, empaque: 0, comCod: 0, comExtra: 0, cpa: 0, devol: 0, cancel: 0, ventas: 0, usarPlat: true, usarFijos: true, usarUnicos: true, margen: 0, admModo: 'auto', admManual: 0 };
 let C = Object.assign({}, CALC_DEF, (() => { try { return JSON.parse(localStorage.getItem('dropox.calc2')) || {}; } catch (e) { return {}; } })());
 const guardarCalc = () => { try { localStorage.setItem('dropox.calc2', JSON.stringify(C)); } catch (e) {} };
 
@@ -509,21 +509,22 @@ function calcular(c, devolOverride) {
   const com = (num(c.comCod) + num(c.comExtra) + (c.usarPlat ? T.pctVenta : 0)) / 100, porPed = c.usarPlat ? T.porPedido : 0;
   const admM = c.admModo === 'manual', admAuto = c.ventas > 0 ? ((c.usarFijos ? fijosMensual() : 0) + (c.usarPlat ? T.suscripcion : 0)) / c.ventas : 0, pautaAuto = c.ventas > 0 && c.usarPlat ? T.gasto / c.ventas : 0;
   const prorr = (admM ? num(c.admManual) : admAuto) + pautaAuto;
+  const cn = Math.min(Math.max(num(c.cancel), 0), 95) / 100, cpaEf = num(c.cpa) / (1 - cn); // la pauta se paga por pedido recibido: si algunos se cancelan, se reparte entre los que sí se despachan
   const k = (1 - r) * ((1 - renta) / d - com);
   const flete = num(c.flete) * (1 + r * (fd - 1));
-  const F = (1 - r) * num(c.costo) + flete + num(c.empaque) + porPed + num(c.cpa) + prorr;
-  const util = k * c.precio - F, utilEnt = r < 1 ? util / (1 - r) : 0, den = k - (c.margen / 100) * (1 - r), cpaBE = k * c.precio - (F - num(c.cpa));
+  const F = (1 - r) * num(c.costo) + flete + num(c.empaque) + porPed + cpaEf + prorr;
+  const util = k * c.precio - F, utilEnt = r < 1 ? util / (1 - r) : 0, den = k - (c.margen / 100) * (1 - r), cpaBEef = k * c.precio - (F - cpaEf), cpaBE = cpaBEef * (1 - cn);
   return {
     util, utilEnt, margen: c.precio ? utilEnt / c.precio * 100 : 0, prorr, mensual: util * c.ventas,
     // margen bruto: (precio sin IGV - costo del producto) / precio sin IGV; no descuenta flete, pauta ni gastos
     precioNeto: num(c.precio) / d, utilBruta: num(c.precio) / d - num(c.costo), margenBruto: num(c.precio) > 0 ? (num(c.precio) / d - num(c.costo)) / (num(c.precio) / d) * 100 : 0,
-    pBE: k > 0 ? F / k : NaN, pObj: den > 0 ? F / den : NaN, cpaBE, cpaObj: cpaBE - (c.margen / 100) * (1 - r) * c.precio, roasBE: cpaBE > 0 ? (1 - r) * c.precio / cpaBE : NaN,
-    g: { ingreso: (1 - r) * c.precio, igv: (1 - r) * (c.precio - c.precio / d), costo: (1 - r) * num(c.costo), flete, empaque: num(c.empaque), comis: (1 - r) * c.precio * com + porPed, renta: (1 - r) * c.precio / d * renta, cpa: num(c.cpa), prorr },
+    pBE: k > 0 ? F / k : NaN, pObj: den > 0 ? F / den : NaN, cpaBE, cpaObj: (cpaBEef - (c.margen / 100) * (1 - r) * c.precio) * (1 - cn), roasBE: cpaBEef > 0 ? (1 - r) * c.precio / cpaBEef : NaN,
+    g: { ingreso: (1 - r) * c.precio, igv: (1 - r) * (c.precio - c.precio / d), costo: (1 - r) * num(c.costo), flete, empaque: num(c.empaque), comis: (1 - r) * c.precio * com + porPed, renta: (1 - r) * c.precio / d * renta, cpa: cpaEf, prorr },
   };
 }
 // ── Calculadora: productos guardados ──
 let calcActual = null;
-const CAMPOS_CALC = ['nombre', 'precio', 'costo', 'flete', 'empaque', 'comCod', 'comExtra', 'cpa', 'devol', 'ventas', 'margen', 'usarPlat', 'usarFijos', 'usarUnicos'];
+const CAMPOS_CALC = ['nombre', 'precio', 'costo', 'flete', 'empaque', 'comCod', 'comExtra', 'cpa', 'devol', 'cancel', 'ventas', 'margen', 'usarPlat', 'usarFijos', 'usarUnicos'];
 function guardadosHtml() {
   const L = (S.calcs || []).slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
   const filas = L.map(it => { const R = calcular({ ...CALC_DEF, ...it.c }), f = it.fecha ? it.fecha.slice(8) + '/' + it.fecha.slice(5, 7) : '';
@@ -546,7 +547,7 @@ function bindGuardados(el) {
 }
 function vCalc(el) {
   C.admModo = 'auto';
-  const n = (k, l, ex = '') => `<div class="field"><label>${l}</label><input data-c="${k}" type="number" step="any" min="0" inputmode="decimal" value="${C[k]}">${ex ? `<div class="note" style="margin-top:4px">${ex}</div>` : ''}</div>`;
+  const n = (k, l, ex = '') => `<div class="field"><label>${l}</label><input data-c="${k}" type="number" step="any" min="0" inputmode="decimal" value="${k === 'entrega' ? Math.round((100 - num(C.devol)) * 100) / 100 : C[k]}">${ex ? `<div class="note" style="margin-top:4px">${ex}</div>` : ''}</div>`;
   const T = totalesPlataformas();
   el.innerHTML = `${secH('calculadora', 'Calculadora', 'Cuánto te deja cada venta en Perú', `<button class="btn btn-pri" id="gcalc">Guardar</button><button class="btn" id="rst">Restablecer</button>`)}
   <div class="mini" id="mini"></div>
@@ -555,7 +556,8 @@ function vCalc(el) {
     <div class="card"><h3>Producto</h3><p class="sub">${S.config.igv ? 'El precio incluye IGV 18%' : 'Precios sin IGV'}</p>
       <div class="row"><div class="field" style="grid-column:1/-1"><label>Nombre del producto</label><input data-c="nombre" type="text" maxlength="80" autocomplete="off" placeholder="Ej. Masajeador cervical" value="${esc(C.nombre)}"></div>${n('precio', 'Precio de venta (S/)')}${n('costo', 'Costo del producto (S/)')}${n('flete', 'Flete de envío (S/)')}${n('empaque', 'Empaque / otros (S/)')}</div></div>
     <div class="card"><h3>Publicidad y devoluciones</h3><p class="sub">Lo que más mueve tu utilidad</p>
-      <div class="row">${n('cpa', 'Pauta por pedido (S/)', 'CPA por pedido despachado')}${n('devol', '% de devolución', 'Pierdes el flete ida y vuelta')}${n('comCod', 'Comisión contraentrega (%)', 'Courier o agente')}${n('comExtra', 'Otra comisión (%)', 'Pasarela, marketplace')}</div>
+      <div class="row">${n('cpa', 'Pauta por pedido (S/)', 'CPA por pedido recibido')}${n('cancel', '% de cancelación', 'Pedidos que se cancelan antes de despachar: su pauta se reparte entre los demás')}${n('entrega', '% de entrega', 'De los despachados, los que sí recibe el cliente (100 − devolución)')}${n('devol', '% de devolución', 'Pierdes el flete ida y vuelta')}${n('comCod', 'Comisión contraentrega (%)', 'Courier o agente')}${n('comExtra', 'Otra comisión (%)', 'Pasarela, marketplace')}</div>
+      <div class="embudo" id="embudo"></div>
     </div>
     <div class="card"><h3>Gasto total del mes</h3><p class="sub">Todo lo que tienes registrado en Gastos</p><div class="big-n" id="gTot"></div></div>
     <div class="card"><h3>Pedidos del mes</h3><p class="sub">Escribe cuántos pedidos haces y verás cuánto le toca a cada uno</p>
@@ -574,11 +576,18 @@ function vCalc(el) {
   $('#rst').onclick = () => { C = { ...CALC_DEF }; calcActual = null; guardarCalc(); render(); };
   $('#addUnico').onclick = () => openForm('Nuevo gasto único', cF, { frecuencia: 'unico' }, v => { S.fijos.push({ id: uid(), ...v }); C.usarFijos = true; guardarCalc(); });
   $('#addFijo').onclick = () => openForm('Nuevo gasto fijo', cF, {}, v => { S.fijos.push({ id: uid(), ...v }); C.usarFijos = true; guardarCalc(); });
-  el.querySelectorAll('[data-c]').forEach(i => i.oninput = () => { C[i.dataset.c] = i.type === 'checkbox' ? i.checked : i.type === 'text' ? i.value : num(i.value); guardarCalc(); pintarCalc(); });
+  el.querySelectorAll('[data-c]').forEach(i => i.oninput = () => {
+    const k = i.dataset.c;
+    if (k === 'entrega') { C.devol = Math.min(100, Math.max(0, 100 - num(i.value))); const d = el.querySelector('[data-c="devol"]'); if (d) d.value = Math.round(C.devol * 100) / 100; }
+    else { C[k] = i.type === 'checkbox' ? i.checked : i.type === 'text' ? i.value : num(i.value); if (k === 'devol') { const e = el.querySelector('[data-c="entrega"]'); if (e) e.value = Math.round((100 - num(C.devol)) * 100) / 100; } }
+    guardarCalc(); pintarCalc();
+  });
   pintarCalc();
 }
 function pintarCalc() {
   const R = calcular(C), g = R.g, ok = R.margen >= C.margen, pos = R.util > 0;
+  { const cn = Math.min(Math.max(num(C.cancel), 0), 100), dv = Math.min(Math.max(num(C.devol), 0), 100), desp = 100 - cn, devN = desp * dv / 100, entN = desp - devN, eb = $('#embudo');
+    if (eb) eb.innerHTML = `<b>De cada 100 pedidos que recibes:</b> <span class="neg">${cn.toFixed(0)} se cancelan</span> · <span class="neg">${devN.toFixed(1)} regresan</span> · <span class="pos">${entN.toFixed(1)} se entregan</span>`; }
   const hero = !pos ? 'h-neg' : 'h-pos', vtxt = !num(C.precio) ? 'Escribe tu precio y costos para calcular' : !pos ? 'Con estos números pierdes dinero' : ok ? 'Producto escalable: cumples tu margen objetivo' : 'Rentable pero por debajo de tu margen objetivo';
   const vc = !pos ? '#dc2626' : ok ? '#10b981' : '#f59e0b';
   const L = (l, v, c = '') => `<div class="line"><span>${l}</span><span class="${c}">${v}</span></div>`;
