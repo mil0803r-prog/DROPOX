@@ -794,3 +794,7 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 .cl-tag-s{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;margin-right:6px;vertical-align:middle}
 .cl-tag.cl-pg{font-size:clamp(15px,1.8vw,20px);padding:6px 12px}
 .cl-tag.cl-gratis{background:linear-gradient(135deg,#22c55e,#15803d)}.cl-tag.cl-paga{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+
+/* Dashboard: cuadros con color */
+.t[class*="tn-"]{border-top:4px solid var(--tn);background:color-mix(in srgb,var(--tn) 11%,var(--card))}
+.t.tn-azul{--tn:#3b82f6}.t.tn-verde{--tn:#10b981}.t.tn-rojo{--tn:#ef4444}.t.tn-ambar{--tn:#f59e0b}.t.tn-morado{--tn:#8b5cf6}.t.tn-turq{--tn:#14b8a6}.t.tn-gris{--tn:#94a3b8}

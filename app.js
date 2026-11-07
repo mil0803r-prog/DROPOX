@@ -219,6 +219,8 @@ function analizar(pk) {
     P, ent, dev, curso, D, utilPed, fijos, vars, neta: utilPed - fijos - vars, f,
     tasa: ent.length + dev.length ? ent.length / (ent.length + dev.length) * 100 : null,
     porCobrar: curso.reduce((s, p) => s + num(p.cantidad) * num(p.precio), 0),
+    metaGasto: adsReal('meta'), metaDias: (S.ads || []).filter(a => a.plataforma === 'meta' && a.src === 'meta-api' && metaOk(a) && a.fecha >= from && a.fecha <= to).length,
+    metaCompras: (S.ads || []).filter(a => a.plataforma === 'meta' && a.src === 'meta-api' && metaOk(a) && a.fecha >= from && a.fecha <= to).reduce((x, a) => x + num(a.pedidos), 0),
   };
 }
 function serie(tipo, metric) {
@@ -353,7 +355,13 @@ function geoChart(P, lugarDe, metric) {
 }
 function vDashboard(el) {
   const pk = S.config.periodo, A = analizar(pk), N = A.neta;
-  const tile = (l, v, sub = '', c = '') => `<div class="t"><small>${l}</small><b class="${c}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+  const tile = (l, v, sub = '', c = '', tn = '') => `<div class="t ${tn ? 'tn-' + tn : ''}"><small>${l}</small><b class="${c}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+  // Meta Ads en vivo: al entrar al Dashboard se renueva el gasto (como máximo cada 3 minutos)
+  if (window.Meta && Meta.sync && window.Nube && Nube.activo && !S.demo && Date.now() - (window._dbMeta || 0) > 180000) { window._dbMeta = Date.now(); Meta.sync(); }
+  const pNC = A.P.filter(p => p.estado !== 'cancelado').length, uEnt = A.ent.length ? A.utilPed / A.ent.length : 0, uPed = pNC ? A.utilPed / pNC : 0;
+  const conMeta = A.metaDias > 0, cpaPed = conMeta && pNC ? A.metaGasto / pNC : null, cpaEnt = conMeta && A.ent.length ? A.metaGasto / A.ent.length : null;
+  const tonoCpa = (cpa, u) => (cpa === null ? 'gris' : u <= 0 ? 'rojo' : cpa / u < 0.5 ? 'verde' : cpa / u < 0.85 ? 'ambar' : 'rojo');
+  const pctU = (cpa, u) => (cpa !== null && u > 0 ? ` · ${Math.round(cpa / u * 100)}% de tu utilidad` : '');
   const cat = {}; S.fijos.filter(f => f.activo).forEach(f => { const k = f.categoria || 'Otros'; cat[k] = (cat[k] || 0) + mensualDe(f); });
   S.plataformas.filter(p => p.activo && (p.tipo === 'suscripcion' || p.tipo === 'gasto') && num(p.valor) > 0).forEach(p => cat[p.nombre] = (cat[p.nombre] || 0) + num(p.valor));
   const rows = Object.entries(cat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
@@ -367,14 +375,18 @@ function vDashboard(el) {
     <select id="per">${Object.entries(PERIODOS).map(([k, l]) => `<option value="${k}" ${k === pk ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   <div class="hero ${N < 0 ? 'h-neg' : 'h-pos'}"><small>UTILIDAD NETA REAL</small><div class="n" data-count="${N}">${fmt(N)}</div><span>después de gastos fijos y variables</span></div>
   <div class="tiles">
-    ${tile('Ventas entregadas', fmt(A.D.ventas), `${A.ent.length} entregados`)}
-    ${tile('Utilidad de pedidos', fmt(A.utilPed), 'antes de gastos', cls(A.utilPed))}
-    ${tile('Gastos variables', fmt(A.vars), 'pauta y otros')}
-    ${tile('Gastos fijos', fmt(A.fijos), 'fijos + suscripciones')}
-    ${tile('Pedidos', A.P.length, `${A.curso.length} en curso`)}
-    ${tile('Tasa de entrega', A.tasa === null ? '—' : pct(A.tasa), `${A.dev.length} devueltos`, A.tasa !== null && A.tasa < 70 ? 'warn' : '')}
-    ${tile('Por cobrar', fmt(A.porCobrar), 'en proceso')}
-    ${tile('Utilidad esperada', fmt(A.curso.reduce((s, p) => s + utilPedido(p), 0)), 'de pedidos en curso')}
+    ${tile('Ventas entregadas', fmt(A.D.ventas), `${A.ent.length} entregados`, '', 'azul')}
+    ${tile('Utilidad de pedidos', fmt(A.utilPed), 'antes de gastos', cls(A.utilPed), A.utilPed >= 0 ? 'verde' : 'rojo')}
+    ${tile('Gastos variables', fmt(A.vars), 'pauta y otros', '', 'ambar')}
+    ${tile('Gastos fijos', fmt(A.fijos), 'fijos + suscripciones', '', 'morado')}
+    ${tile('Pedidos', A.P.length, `${A.curso.length} en curso`, '', 'turq')}
+    ${tile('Tasa de entrega', A.tasa === null ? '—' : pct(A.tasa), `${A.dev.length} devueltos`, A.tasa !== null && A.tasa < 70 ? 'warn' : '', A.tasa === null ? 'gris' : A.tasa >= 80 ? 'verde' : A.tasa >= 70 ? 'ambar' : 'rojo')}
+    ${tile('Por cobrar', fmt(A.porCobrar), 'en proceso', '', 'ambar')}
+    ${tile('Utilidad esperada', fmt(A.curso.reduce((s, p) => s + utilPedido(p), 0)), 'de pedidos en curso', '', 'verde')}
+    ${tile('Meta Ads · gasto' + (S.metaAuto ? ' 🟢' : ''), conMeta ? fmt(A.metaGasto) : '—', conMeta ? (S.metaAuto ? 'en vivo desde Meta' : 'datos importados') + ` · ${A.metaDias} días` : 'Abre Meta Ads para conectar', '', conMeta ? 'azul' : 'gris')}
+    ${tile('CPA por pedido (Meta)', cpaPed === null ? '—' : fmt(cpaPed), conMeta ? `gasto ÷ ${pNC} pedidos${pctU(cpaPed, uPed)}` : 'sin datos de Meta', '', tonoCpa(cpaPed, uPed))}
+    ${tile('CPA por entregado (Meta)', cpaEnt === null ? '—' : fmt(cpaEnt), conMeta ? `gasto ÷ ${A.ent.length} entregados${pctU(cpaEnt, uEnt)}` : 'sin datos de Meta', '', tonoCpa(cpaEnt, uEnt))}
+    ${tile('Compras en Meta', conMeta ? A.metaCompras : '—', conMeta && A.metaCompras ? `CPA Meta ${fmt(A.metaGasto / A.metaCompras)}` : 'según el píxel', '', conMeta ? (A.metaCompras ? 'turq' : 'gris') : 'gris')}
   </div>
   <div class="card card-row"><small class="cap">Gráficos por</small><div class="seg" id="met">${[['ventas', 'Ventas'], ['utilidad', 'Utilidad'], ['pedidos', 'Pedidos']].map(([k, l]) => `<button data-k="${k}" class="${k === metrica ? 'on' : ''}">${l}</button>`).join('')}</div></div>
   <div class="card"><div class="chart-h"><div><h3>Por día</h3><p class="sub">${mTit} · últimos 30 días${uni}</p></div><button class="btn btn-sm" data-t="dia">${tabla.dia ? 'Ver gráfico' : 'Ver tabla'}</button></div>${tabla.dia ? tbl(dia) : barChart(dia, metrica)}</div>
