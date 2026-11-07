@@ -15,13 +15,14 @@ const Meta = (() => {
 
   const claveActual = () => { const [d, h] = rangoActual(); return d + '|' + h; };
   // ───────── filtro de fechas estilo Meta ─────────
-  const RANGOS = { hoy: ['Hoy'], ayer: ['Ayer'], hoyayer: ['Hoy y ayer'], '7d': ['Últimos 7 días'], '14d': ['Últimos 14 días'], '28d': ['Últimos 28 días'], '30d': ['Últimos 30 días'], semana: ['Esta semana'], semanap: ['La semana pasada'], mes: ['Este mes'], mesp: ['El mes pasado'], max: ['Máximo'], custom: ['Personalizado'] };
-  const mr = () => { S.config = S.config || {}; return (S.config.metaRango = S.config.metaRango || { k: '30d', hoy: true }); };
+  const RANGOS = { collar: ['Desde el 24 de octubre (inicio del collar)'], hoy: ['Hoy'], ayer: ['Ayer'], hoyayer: ['Hoy y ayer'], '7d': ['Últimos 7 días'], '14d': ['Últimos 14 días'], '28d': ['Últimos 28 días'], '30d': ['Últimos 30 días'], semana: ['Esta semana'], semanap: ['La semana pasada'], mes: ['Este mes'], mesp: ['El mes pasado'], max: ['Máximo'], custom: ['Personalizado'] };
+  const mr = () => { S.config = S.config || {}; if (!S.config.metaCollar) { S.config.metaCollar = 1; S.config.metaRango = { k: 'collar', hoy: true }; } return (S.config.metaRango = S.config.metaRango || { k: 'collar', hoy: true }); };
   const mas = (f, n) => { const x = new Date(f + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); };
   function calcRango(k, d, h, incluyeHoy) {
     const t = hoy(), y = mas(t, -1), dow = (new Date(t + 'T12:00:00').getDay() + 6) % 7, lunes = mas(t, -dow);
     const nd = { '7d': 7, '14d': 14, '28d': 28, '30d': 30 }[k];
     if (nd) { const fin = incluyeHoy ? t : y; return [mas(fin, -(nd - 1)), fin]; }
+    if (k === 'collar') return ['2026-10-24', t];
     if (k === 'hoy') return [t, t];
     if (k === 'ayer') return [y, y];
     if (k === 'hoyayer') return [y, t];

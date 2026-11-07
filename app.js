@@ -115,7 +115,8 @@ function sincEstados() {
 const SIG = { pendiente: ['enruta', 'Despachar'], enruta: ['enagencia', 'En agencia'], enagencia: ['entregado', 'Entregado'] };
 const TIPOS = { suscripcion: 'Suscripción mensual (S/)', porcentaje: 'Comisión % sobre venta', porPedido: 'Costo por pedido (S/)', gasto: 'Gasto variable mensual (S/)' };
 const CATS = ['Alquiler / Local', 'Sueldos', 'Servicios (luz, agua, internet)', 'Software / Herramientas', 'Contabilidad / Legal', 'Marketing fijo', 'Logística / Almacén', 'Otros'];
-const PERIODOS = { hoy: 'Hoy', semana: 'Esta semana', mes: 'Este mes', mespasado: 'Mes pasado', '30d': 'Últimos 30 días', todo: 'Todo el tiempo' };
+const INICIO_COLLAR = '2026-10-24'; // desde aquí se empezó a vender el collar
+const PERIODOS = { collar: 'Desde el 24 oct (collar)', hoy: 'Hoy', semana: 'Esta semana', mes: 'Este mes', mespasado: 'Mes pasado', '30d': 'Últimos 30 días', todo: 'Todo el tiempo' };
 const PAL = ['#0f172a', '#0d9488', '#f59e0b', '#f97316', '#38bdf8', '#a78bfa', '#94a3b8', '#16a34a'];
 
 // Iconos (trazo)
@@ -152,6 +153,7 @@ const svg = (k, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="curren
 function mondayOf(d) { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 function rango(p) {
   const now = new Date(), t = iso(now), y = now.getFullYear(), m = now.getMonth();
+  if (p === 'collar') return [INICIO_COLLAR, t];
   if (p === 'hoy') return [t, t];
   if (p === 'semana') return [iso(mondayOf(now)), t];
   if (p === 'mes') return [iso(new Date(y, m, 1)), iso(new Date(y, m + 1, 0))];
@@ -160,6 +162,7 @@ function rango(p) {
   return ['0000-01-01', '9999-12-31'];
 }
 function factorPeriodo(p) {
+  if (p === 'collar') return Math.max(1, Math.round((Date.now() - new Date(INICIO_COLLAR + 'T00:00').getTime()) / 864e5) + 1) / 30;
   if (p === 'hoy') return 1 / 30;
   if (p === 'semana') return 7 / 30;
   if (p === 'todo') {
@@ -791,6 +794,7 @@ function aplicarTema() {
 }
 function render() {
   asegurarCuentas();
+  if (!S.config.collarV1) { S.config.collarV1 = 1; S.config.periodo = 'collar'; Store.save(); } // una vez: Publicidad y Dashboard parten desde que empezó el collar
   try { sincEstados(); } catch (e) { console.error(e); }
   const key = VIEWS[vista] ? vista : 'dashboard';
   marcarMenu(key);
