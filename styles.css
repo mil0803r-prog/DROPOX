@@ -812,3 +812,8 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 .dni-nom{font-size:clamp(24px,4vw,38px);font-weight:800;line-height:1.15;margin:6px 0 12px}
 .dni-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.dni-p div{background:var(--tile);border-radius:12px;padding:10px 12px}
 .dni-p small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.dni-p b{font-size:17px}
+.iv-cat{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);margin-left:4px}
+.iv-vs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.iv-v{font-size:11.5px;padding:2px 8px;border-radius:8px;background:var(--tile);border:1px solid var(--line)}.iv-v.cero{background:color-mix(in srgb,#ef4444 14%,transparent);border-color:#ef4444}
+.iv-av{font-size:11.5px;color:var(--mut);margin-top:3px}
+.iv-var{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px}.iv-vr{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.iv-vr span{flex:1}.iv-vr small{color:var(--mut)}.iv-vr input[type=number]{width:70px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}

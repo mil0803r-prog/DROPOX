@@ -412,6 +412,7 @@ const campoPed = () => [
   { k: 'fecha', l: 'Fecha', t: 'date', def: hoy(), req: 1 },
   { k: 'estado', l: 'Estado', t: 'select', opts: ESTADOS, def: 'pendiente' },
   { k: 'producto', l: 'Producto', req: 1, full: 1, list: [...new Set([...(window.Inventario ? Inventario.nombresInv() : []), ...S.pedidos.map(p => p.producto)])] },
+  { k: 'variante', l: 'Variante (color, talla…)', full: 1, list: window.Inventario ? Inventario.variantes() : [] },
   { k: 'cliente', l: 'Cliente' }, { k: 'telefono', l: 'Teléfono', t: 'tel' },
   { k: 'ciudad', l: 'Departamento / ciudad', list: [...new Set(S.pedidos.map(p => p.ciudad))] }, { k: 'distrito', l: 'Distrito' }, { k: 'agencia', l: 'Agencia / dirección de entrega', full: 1 }, { k: 'canal', l: 'Canal (Tienda, WhatsApp…)' },
   { k: 'cantidad', l: 'Cantidad', t: 'number', def: 1 }, { k: 'precio', l: 'Precio venta unit. (S/)', t: 'number' },
@@ -442,7 +443,7 @@ function vPedidos(el) {
   } else {
     cuerpo = `<div class="list">${list.map(p => {
       const u = utilPedido(p), proj = enCurso(p);
-      return `<div class="it e-${p.estado}"><div class="it-h"><b>${esc(p.producto)}${window.Inventario ? Inventario.badge(p) : ''}</b><span class="tag t-${p.estado}">${ESTADOS[p.estado] || p.estado}</span></div>
+      return `<div class="it e-${p.estado}"><div class="it-h"><b>${esc(p.producto)}${p.variante ? ' <small>· ' + esc(p.variante) + '</small>' : ''}${window.Inventario ? Inventario.badge(p) : ''}</b><span class="tag t-${p.estado}">${ESTADOS[p.estado] || p.estado}</span></div>
       <div class="it-s">${esc(fch(p))} · ${esc(p.cliente || 'Sin cliente')}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${distritoDe(p) && !String(p.ciudad || '').toLowerCase().includes(distritoDe(p).toLowerCase()) ? ' · ' + esc(distritoDe(p)) : ''} · x${num(p.cantidad)}</div>
       <div class="it-m"><span>Venta<b>${fmt(venta(p))}</b></span><span>Utilidad${proj ? ' (esperada)' : ''}<b class="${cls(u)}">${fmt(u)}</b></span></div>
       <div class="it-a">${acciones(p)}</div></div>`;
