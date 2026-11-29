@@ -216,7 +216,7 @@
     const cp = $('#iv-copy'); if (cp) cp.onclick = () => { const cob = num(v.cob) || 30; const t = todos().map(({ p, c }) => ({ p, sug: Math.max(0, Math.ceil(c.porDia * cob - c.disp)) })).filter(x => x.sug > 0).map(x => `• ${x.p.nombre}: ${x.sug} unidades${x.p.prov ? ' (' + x.p.prov + ')' : ''}`).join('\n'); navigator.clipboard && navigator.clipboard.writeText('Lista de compra (' + cob + ' días):\n' + t).then(() => toast('Lista copiada'), () => toast('No se pudo copiar')); };
   }
 
-  const variantes = () => [...new Set(I().prods.flatMap(p => (p.vars || []).map(x => x.label)))];
+  const variantes = nom => { const todas = [...new Set(I().prods.flatMap(p => (p.vars || []).map(x => x.label)))]; const p = nom ? prodDe({ producto: nom }) : null; const propias = p ? (p.vars || []).map(x => x.label) : []; return propias.length ? propias : todas; };
   window.Inventario = { vista, variantes, completar, avisar, badge, nombresInv, resumen, alertas, prodDe };
   if ((location.hash || '').slice(1) === 'inventario') render();
 })();

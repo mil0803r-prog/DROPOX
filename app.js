@@ -408,11 +408,11 @@ function vDashboard(el) {
 
 // ── Pedidos ──
 let fPed = { q: '', estado: '' };
-const campoPed = () => [
+const campoPed = p0 => [
   { k: 'fecha', l: 'Fecha', t: 'date', def: hoy(), req: 1 },
   { k: 'estado', l: 'Estado', t: 'select', opts: ESTADOS, def: 'pendiente' },
   { k: 'producto', l: 'Producto', req: 1, full: 1, list: [...new Set([...(window.Inventario ? Inventario.nombresInv() : []), ...S.pedidos.map(p => p.producto)])] },
-  { k: 'variante', l: 'Variante (color, talla…)', full: 1, list: window.Inventario ? Inventario.variantes() : [] },
+  { k: 'variante', l: 'Color / variante', full: 1, list: window.Inventario ? Inventario.variantes(p0 && p0.producto) : [] },
   { k: 'cliente', l: 'Cliente' }, { k: 'telefono', l: 'Teléfono', t: 'tel' },
   { k: 'ciudad', l: 'Departamento / ciudad', list: [...new Set(S.pedidos.map(p => p.ciudad))] }, { k: 'distrito', l: 'Distrito' }, { k: 'agencia', l: 'Agencia / dirección de entrega', full: 1 }, { k: 'canal', l: 'Canal (Tienda, WhatsApp…)' },
   { k: 'cantidad', l: 'Cantidad', t: 'number', def: 1 }, { k: 'precio', l: 'Precio venta unit. (S/)', t: 'number' },
@@ -431,19 +431,19 @@ function vPedidos(el) {
   else if (modo === 'tabla') {
     cuerpo = `<div class="card tw pd-tabla"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Ciudad / agencia</th><th>Distrito</th><th>Estado</th><th class="num">Venta</th><th class="num">Utilidad</th><th></th></tr></thead><tbody>${list.map(p => {
       const u = utilPedido(p);
-      return `<tr class="e-${p.estado}"><td>${esc(fch(p))}</td><td><b>${esc(p.cliente || 'Sin cliente')}</b>${p.telefono ? `<br><small>${esc(p.telefono)}</small>` : ''}</td><td>${esc(p.producto)} <small>x${num(p.cantidad)}</small></td><td>${esc(p.ciudad || '—')}${p.agencia ? `<br><small>${esc(p.agencia)}</small>` : ''}</td><td><b>${esc(distritoDe(p) || '—')}</b></td>
+      return `<tr class="e-${p.estado}"><td>${esc(fch(p))}</td><td><b>${esc(p.cliente || 'Sin cliente')}</b>${p.telefono ? `<br><small>${esc(p.telefono)}</small>` : ''}</td><td>${esc(p.producto)}${p.variante ? ` <span class="pd-col-t">${esc(p.variante)}</span>` : ''} <small>x${num(p.cantidad)}</small></td><td>${esc(p.ciudad || '—')}${p.agencia ? `<br><small>${esc(p.agencia)}</small>` : ''}</td><td><b>${esc(distritoDe(p) || '—')}</b></td>
       <td><select class="pd-sel t-${p.estado}" data-es="${p.id}">${Object.entries(ESTADOS).map(([k, l]) => `<option value="${k}" ${p.estado === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
       <td class="num">${fmt(venta(p))}</td><td class="num ${cls(u)}">${fmt(u)}${enCurso(p) ? ' <small>(esp.)</small>' : ''}</td><td class="pd-ac">${acciones(p)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   } else if (modo === 'tablero') {
     cuerpo = `<div class="pd-kb">${Object.entries(ESTADOS).map(([k, l]) => {
       const ps = list.filter(p => p.estado === k), tot = ps.reduce((a, p) => a + venta(p), 0);
-      return `<div class="pd-col e-${k}" data-col="${k}"><div class="pd-ch"><b>${l}</b><i>${ps.length}</i><small>${fmt(tot)}</small></div><div class="pd-cb">${ps.length ? ps.map(p => { const u = utilPedido(p); return `<div class="pd-c e-${k}" draggable="true" data-kp="${p.id}"><div class="pd-cn"><b>${esc(p.producto)}</b><small>${esc(fch(p))}</small></div><div class="pd-cs">${esc(p.cliente || 'Sin cliente')}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${distritoDe(p) && !String(p.ciudad || '').toLowerCase().includes(distritoDe(p).toLowerCase()) ? ' · ' + esc(distritoDe(p)) : ''} · x${num(p.cantidad)}</div><div class="pd-cm"><span>Venta<b>${fmt(venta(p))}</b></span><span>Utilidad<b class="${cls(u)}">${fmt(u)}</b></span></div><div class="pd-ca">${SIG[p.estado] ? `<button class="btn btn-sm btn-pri" data-n="${p.id}">${SIG[p.estado][1]} →</button>` : ''}<button class="btn btn-sm" data-e="${p.id}">Editar</button></div></div>`; }).join('') : '<p class="note pd-v">Suelta aquí</p>'}</div></div>`;
+      return `<div class="pd-col e-${k}" data-col="${k}"><div class="pd-ch"><b>${l}</b><i>${ps.length}</i><small>${fmt(tot)}</small></div><div class="pd-cb">${ps.length ? ps.map(p => { const u = utilPedido(p); return `<div class="pd-c e-${k}" draggable="true" data-kp="${p.id}"><div class="pd-cn"><b>${esc(p.producto)}${p.variante ? ' <span class="pd-col-t">' + esc(p.variante) + '</span>' : ''}</b><small>${esc(fch(p))}</small></div><div class="pd-cs">${esc(p.cliente || 'Sin cliente')}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${distritoDe(p) && !String(p.ciudad || '').toLowerCase().includes(distritoDe(p).toLowerCase()) ? ' · ' + esc(distritoDe(p)) : ''} · x${num(p.cantidad)}</div><div class="pd-cm"><span>Venta<b>${fmt(venta(p))}</b></span><span>Utilidad<b class="${cls(u)}">${fmt(u)}</b></span></div><div class="pd-ca">${SIG[p.estado] ? `<button class="btn btn-sm btn-pri" data-n="${p.id}">${SIG[p.estado][1]} →</button>` : ''}<button class="btn btn-sm" data-e="${p.id}">Editar</button></div></div>`; }).join('') : '<p class="note pd-v">Suelta aquí</p>'}</div></div>`;
     }).join('')}</div>`;
   } else {
     cuerpo = `<div class="list">${list.map(p => {
       const u = utilPedido(p), proj = enCurso(p);
-      return `<div class="it e-${p.estado}"><div class="it-h"><b>${esc(p.producto)}${p.variante ? ' <small>· ' + esc(p.variante) + '</small>' : ''}${window.Inventario ? Inventario.badge(p) : ''}</b><span class="tag t-${p.estado}">${ESTADOS[p.estado] || p.estado}</span></div>
+      return `<div class="it e-${p.estado}"><div class="it-h"><b>${esc(p.producto)}${p.variante ? ' <span class="pd-col-t">' + esc(p.variante) + '</span>' : ''}${window.Inventario ? Inventario.badge(p) : ''}</b><span class="tag t-${p.estado}">${ESTADOS[p.estado] || p.estado}</span></div>
       <div class="it-s">${esc(fch(p))} · ${esc(p.cliente || 'Sin cliente')}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${distritoDe(p) && !String(p.ciudad || '').toLowerCase().includes(distritoDe(p).toLowerCase()) ? ' · ' + esc(distritoDe(p)) : ''} · x${num(p.cantidad)}</div>
       <div class="it-m"><span>Venta<b>${fmt(venta(p))}</b></span><span>Utilidad${proj ? ' (esperada)' : ''}<b class="${cls(u)}">${fmt(u)}</b></span></div>
       <div class="it-a">${acciones(p)}</div></div>`;
@@ -463,7 +463,7 @@ function vPedidos(el) {
   el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const p = P(b.dataset.n); p.estado = SIG[p.estado][0]; Store.save(); render(); });
   el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { P(b.dataset.dv).estado = 'devuelto'; Store.save(); render(); });
   el.querySelectorAll('[data-es]').forEach(b => b.onchange = () => { P(b.dataset.es).estado = b.value; Store.save(); render(); });
-  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const p = P(b.dataset.e); openForm('Editar pedido', campoPed(), p, v => { Object.assign(p, v); if (window.Inventario) setTimeout(() => Inventario.avisar(p), 300); }); });
+  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const p = P(b.dataset.e); openForm('Editar pedido', campoPed(p), p, v => { Object.assign(p, v); if (window.Inventario) setTimeout(() => Inventario.avisar(p), 300); }); });
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => confirmDel('¿Eliminar este pedido?', () => S.pedidos = S.pedidos.filter(x => x.id !== b.dataset.d)));
   // tablero: arrastrar y soltar para cambiar de estado
   el.querySelectorAll('[data-kp]').forEach(k => { k.ondragstart = e => { try { e.dataTransfer.setData('text/plain', k.dataset.kp); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} k.classList.add('arr'); }; k.ondragend = () => k.classList.remove('arr'); });

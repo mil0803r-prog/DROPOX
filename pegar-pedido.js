@@ -1,8 +1,17 @@
 /* DROPOX — Botón flotante «Pegar datos»: pegas lo que te escribió el cliente, reconoce nombre, DNI, celular, zona, agencia y cantidad,
    y lo manda a Pedidos con cada dato en su lugar. Sirve en cualquier pantalla. */
 (function () {
-  const CAMPOS = [['nombre', 'Nombre', 1], ['dni', 'DNI'], ['cel', 'Celular'], ['ciudad', 'Departamento, provincia y distrito', 1], ['distrito', 'Distrito'], ['direccion', 'Dirección / agencia', 1], ['cantidad', 'Cantidad'], ['precio', 'Precio unit. (S/)'], ['producto', 'Producto', 1]];
+  const CAMPOS = [['nombre', 'Nombre', 1], ['dni', 'DNI'], ['cel', 'Celular'], ['ciudad', 'Departamento, provincia y distrito', 1], ['distrito', 'Distrito'], ['direccion', 'Dirección / agencia', 1], ['cantidad', 'Cantidad'], ['variante', 'Color / variante'], ['precio', 'Precio unit. (S/)'], ['producto', 'Producto', 1]];
   let dlg, bloques = [], AG = null;
+  // color o variante: «color: dorado», una variante de tu inventario o un color común dentro del mensaje
+  const COLORES = ['negro', 'blanco', 'dorado', 'plateado', 'rosa', 'rojo', 'azul', 'verde', 'morado', 'gris', 'beige', 'marron', 'celeste', 'amarillo', 'naranja', 'turquesa', 'lila', 'crema', 'vino', 'fucsia'];
+  const colorDe = txt => {
+    const n = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const inv = window.Inventario && Inventario.variantes ? Inventario.variantes().sort((a, b) => b.length - a.length) : [];
+    const v = inv.find(l => n.includes(l.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))); if (v) return v;
+    const m = n.match(/(?:color|colour|variante|modelo)\s*[:\-]?\s*([a-z]+(?:\s+[a-z]+)?)/); if (m && m[1] && !/^(de|del|que)$/.test(m[1])) { const w = m[1].trim(); const c = COLORES.find(x => w.startsWith(x)); if (c) return w.charAt(0).toUpperCase() + w.slice(1); }
+    const c = COLORES.find(x => new RegExp('\\b' + x + '\\b').test(n)); return c ? c.charAt(0).toUpperCase() + c.slice(1) : '';
+  };
   // ── Agencias Shalom: elige sola la que coincide con el distrito, provincia, departamento o dirección ──
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const PALABRAS_FLOJAS = new Set(['avenida', 'jiron', 'calle', 'pasaje', 'urbanizacion', 'agencia', 'shalom', 'lima', 'plaza', 'centro', 'capital', 'frente', 'costado', 'cuadra']);
@@ -52,7 +61,7 @@
     const leer = window.LeerDatos; if (!leer) return [];
     const of = window.Mensajes && Mensajes.dato ? Mensajes.dato('oferta') : '';
     const prod = (window.Mensajes && Mensajes.dato && Mensajes.dato('producto')) || '';
-    return separar(txt).map(t => ({ t, d: leer(t) })).filter(x => x.d.puntos >= 2).map(({ d, t }) => ({ ...d, precio: num((of.match(/[\d.]+/) || [''])[0]) || '', producto: prod, ok: true, cantidad: d.cantidad || 1, raw: t, direccion0: d.direccion, distrito: distDeZona(d.ciudad) })).map(b => { pegarAgencia(b); return b; });
+    return separar(txt).map(t => ({ t, d: leer(t) })).filter(x => x.d.puntos >= 2).map(({ d, t }) => ({ ...d, precio: num((of.match(/[\d.]+/) || [''])[0]) || '', producto: prod, variante: colorDe(t), ok: true, cantidad: d.cantidad || 1, raw: t, direccion0: d.direccion, distrito: distDeZona(d.ciudad) })).map(b => { pegarAgencia(b); return b; });
   }
   function html() {
     const hay = bloques.length;
@@ -73,7 +82,7 @@
     dlg.querySelector('#pgX').onclick = () => dlg.close();
     dlg.querySelector('#pgOk').onclick = () => {
       const sel = bloques.filter(b => b.ok); if (!sel.length) return toast('Marca al menos un cliente');
-      sel.forEach(b => S.pedidos.push({ id: uid(), fecha: hoy(), estado: 'pendiente', producto: b.producto || 'Producto', cliente: b.nombre, telefono: b.cel, ciudad: b.ciudad, distrito: b.distrito || '', agencia: b.direccion || '', canal: 'WhatsApp', cantidad: num(b.cantidad) || 1, precio: num(b.precio), costo: 0, flete: 0, otros: 0, dni: b.dni }));
+      sel.forEach(b => S.pedidos.push({ id: uid(), fecha: hoy(), estado: 'pendiente', producto: b.producto || 'Producto', variante: b.variante || '', cliente: b.nombre, telefono: b.cel, ciudad: b.ciudad, distrito: b.distrito || '', agencia: b.direccion || '', canal: 'WhatsApp', cantidad: num(b.cantidad) || 1, precio: num(b.precio), costo: 0, flete: 0, otros: 0, dni: b.dni }));
       Store.save(); dlg.close(); bloques = [];
       toast(sel.length + ' pedido' + (sel.length === 1 ? '' : 's') + ' enviado' + (sel.length === 1 ? '' : 's') + ' a Pedidos ✅');
       if ((location.hash || '').slice(1) === 'pedidos') render();
