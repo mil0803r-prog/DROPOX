@@ -140,7 +140,7 @@ IC.dropi = '<path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>';
 IC.aliclick = '<path d="M9 3l7 7-4 1 3 6-2 1-3-6-3 3z"/>';
 IC.caza = IC.dropi;
 IC.caza = IC.dropi; IC.dlfb = '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.500"/>'; IC.dltt = '<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>'; IC.descargar = '<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>';
-IC.whatsapp = '<path d="M4 20l1.500-4.500A8 8 0 1 1 8.500 18.500z"/><path d="M9 9c0 3 3 6 6 6l1-2-2-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2z"/>'; IC.mensajes = '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'; IC.tareas = '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3v3M15 3v3M8 12l2.500 2.500L16 9"/>'; IC.shalom = '<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>'; IC.shalomzonas = IC.shalom; IC.clases = '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10.500V16c0 1.500 2.200 3 5 3s5-1.500 5-3v-5.500"/><path d="M21 8v6"/>'; IC.shalompro = '<path d="M12 2l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 16.800 6.100 20l1.200-6.500L2.500 8.900 9.100 8z"/>';
+IC.whatsapp = '<path d="M4 20l1.500-4.500A8 8 0 1 1 8.500 18.500z"/><path d="M9 9c0 3 3 6 6 6l1-2-2-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2z"/>'; IC.mensajes = '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'; IC.tareas = '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3v3M15 3v3M8 12l2.500 2.500L16 9"/>'; IC.shalom = '<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>'; IC.shalomzonas = IC.shalom; IC.inventario = '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'; IC.clases = '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10.500V16c0 1.500 2.200 3 5 3s5-1.500 5-3v-5.500"/><path d="M21 8v6"/>'; IC.shalompro = '<path d="M12 2l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 16.800 6.100 20l1.200-6.500L2.500 8.900 9.100 8z"/>';
 IC.gdia = '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15h6"/>';
 IC.prodtiktok = '<path d="M14 3v11.500a3.500 3.500 0 1 1-3.500-3.500M14 3c.300 2.600 2 4.200 5 4.500"/>';
 IC.tienda = '<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/><path d="M9 20v-6h6v6"/>';
@@ -327,12 +327,13 @@ function insights(A) {
   const viejos = S.pedidos.filter(p => p.estado === 'pendiente' && (Date.now() - new Date(p.fecha + 'T12:00').getTime()) > 3 * 864e5).length;
   if (viejos) push('warn', `${viejos} pedido${viejos > 1 ? 's' : ''} pendiente${viejos > 1 ? 's' : ''} hace más de 3 días`, 'Despáchalos o cancélalos para no perder la venta.');
   if (T.mensual === 0 && !S.plataformas.some(p => num(p.valor) > 0)) push('info', 'Configura tus plataformas', 'En Gastos → Plataformas pon lo que pagas por Shopify, Dropi, Meta Ads, etc.');
+  if (window.Inventario) Inventario.alertas().forEach(a => L.push(a));
   return L;
 }
 const alertasHtml = L => L.length ? L.map(a => `<div class="al"><i class="dot ${a.c}"></i><div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></div>`).join('') : '<div class="empty">Todo en orden. Sin alertas.</div>';
 
 // ───────── Vistas ─────────
-const VIEWS = { tienda: el => window.Tienda && Tienda.vista(el, 'ajustes'), tiendahome: el => window.Tienda && Tienda.vista(el, 'home'), tiendaprod: el => window.Tienda && Tienda.vista(el, 'lista'), whatsapp: el => window.WhatsApp && WhatsApp.vista(el), mensajes: el => window.Mensajes && Mensajes.vista(el), clases: el => window.Clases && Clases.vista(el), tareas: el => window.Tareas && Tareas.vista(el), shalomzonas: el => window.ShalomZonas && ShalomZonas.vista(el), dashboard: vDashboard, calculadora: vCalc, pedidos: vPedidos, gastos: vGastos, meta: el => { if (!(window.Meta && Meta.vista(el))) vAdsPlat(el, 'meta'); }, tiktok: el => vAdsPlat(el, 'tiktok'), ads: el => vAdsPlat(el, 'meta'), publicidad: vPublicidad, caza: el => window.Caza && Caza.vista(el, Caza.ultimo || 'dropi'), dlfb: el => window.Descargador && Descargador.vista(el, 'facebook'), dltt: el => window.Descargador && Descargador.vista(el, 'tiktok'), descargar: el => window.Descargador && Descargador.vista(el, 'tiktok'), gdia: el => window.Gdia && Gdia.vista(el), shalom: el => window.Shalom && Shalom.vista(el, 'ag'), shalompro: el => window.Shalom && Shalom.vista(el, 'pro'), prodtiktok: el => window.Caza && Caza.vista(el, 'tiktok'), radar: el => window.Radar && Radar.vista(el), investigacion: el => window.Caza && Caza.vista(el, 'invest'), dropi: el => window.Caza && Caza.vista(el, 'dropi'), aliclick: el => window.Caza && Caza.vista(el, 'aliclick'), proyeccion: vProy, ajustes: vAjustes };
+const VIEWS = { tienda: el => window.Tienda && Tienda.vista(el, 'ajustes'), tiendahome: el => window.Tienda && Tienda.vista(el, 'home'), tiendaprod: el => window.Tienda && Tienda.vista(el, 'lista'), whatsapp: el => window.WhatsApp && WhatsApp.vista(el), mensajes: el => window.Mensajes && Mensajes.vista(el), inventario: el => window.Inventario && Inventario.vista(el), clases: el => window.Clases && Clases.vista(el), tareas: el => window.Tareas && Tareas.vista(el), shalomzonas: el => window.ShalomZonas && ShalomZonas.vista(el), dashboard: vDashboard, calculadora: vCalc, pedidos: vPedidos, gastos: vGastos, meta: el => { if (!(window.Meta && Meta.vista(el))) vAdsPlat(el, 'meta'); }, tiktok: el => vAdsPlat(el, 'tiktok'), ads: el => vAdsPlat(el, 'meta'), publicidad: vPublicidad, caza: el => window.Caza && Caza.vista(el, Caza.ultimo || 'dropi'), dlfb: el => window.Descargador && Descargador.vista(el, 'facebook'), dltt: el => window.Descargador && Descargador.vista(el, 'tiktok'), descargar: el => window.Descargador && Descargador.vista(el, 'tiktok'), gdia: el => window.Gdia && Gdia.vista(el), shalom: el => window.Shalom && Shalom.vista(el, 'ag'), shalompro: el => window.Shalom && Shalom.vista(el, 'pro'), prodtiktok: el => window.Caza && Caza.vista(el, 'tiktok'), radar: el => window.Radar && Radar.vista(el), investigacion: el => window.Caza && Caza.vista(el, 'invest'), dropi: el => window.Caza && Caza.vista(el, 'dropi'), aliclick: el => window.Caza && Caza.vista(el, 'aliclick'), proyeccion: vProy, ajustes: vAjustes };
 let metrica = 'ventas', tabla = { dia: false, sem: false };
 
 // ── Dashboard por lugar: departamentos y ciudades ──
@@ -389,6 +390,7 @@ function vDashboard(el) {
     ${tile('Meta Ads · gasto' + (S.metaAuto ? ' 🟢' : ''), conMeta ? fmt(A.metaGasto) : '—', conMeta ? (S.metaAuto ? 'en vivo desde Meta' : 'datos importados') + ` · ${A.metaDias} días` : 'Abre Meta Ads para conectar', '', conMeta ? 'azul' : 'gris')}
     ${tile('CPA por pedido (Meta)', cpaPed === null ? '—' : fmt(cpaPed), conMeta ? `gasto ÷ ${pNC} pedidos${pctU(cpaPed, uPed)}` : 'sin datos de Meta', '', tonoCpa(cpaPed, uPed))}
     ${tile('CPA por entregado (Meta)', cpaEnt === null ? '—' : fmt(cpaEnt), conMeta ? `gasto ÷ ${A.ent.length} entregados${pctU(cpaEnt, uEnt)}` : 'sin datos de Meta', '', tonoCpa(cpaEnt, uEnt))}
+    ${window.Inventario && Inventario.resumen().n ? (() => { const R = Inventario.resumen(); return tile('Inventario a costo', fmt(R.valor), `${R.n} producto${R.n > 1 ? 's' : ''} en stock`, '', 'morado') + tile('Stock bajo', R.bajos, 'por reponer pronto', '', R.bajos ? 'ambar' : 'gris') + tile('Agotados', R.agot, 'sin stock disponible', '', R.agot ? 'rojo' : 'gris') + tile('Sin enlazar', R.sin, 'pedidos sin producto en Inventario', '', R.sin ? 'ambar' : 'verde'); })() : ''}
     ${tile('Compras en Meta', conMeta ? A.metaCompras : '—', conMeta && A.metaCompras ? `CPA Meta ${fmt(A.metaGasto / A.metaCompras)}` : 'según el píxel', '', conMeta ? (A.metaCompras ? 'turq' : 'gris') : 'gris')}
   </div>
   <div class="card card-row"><small class="cap">Gráficos por</small><div class="seg" id="met">${[['ventas', 'Ventas'], ['utilidad', 'Utilidad'], ['pedidos', 'Pedidos']].map(([k, l]) => `<button data-k="${k}" class="${k === metrica ? 'on' : ''}">${l}</button>`).join('')}</div></div>
@@ -409,7 +411,7 @@ let fPed = { q: '', estado: '' };
 const campoPed = () => [
   { k: 'fecha', l: 'Fecha', t: 'date', def: hoy(), req: 1 },
   { k: 'estado', l: 'Estado', t: 'select', opts: ESTADOS, def: 'pendiente' },
-  { k: 'producto', l: 'Producto', req: 1, full: 1, list: [...new Set(S.pedidos.map(p => p.producto))] },
+  { k: 'producto', l: 'Producto', req: 1, full: 1, list: [...new Set([...(window.Inventario ? Inventario.nombresInv() : []), ...S.pedidos.map(p => p.producto)])] },
   { k: 'cliente', l: 'Cliente' }, { k: 'telefono', l: 'Teléfono', t: 'tel' },
   { k: 'ciudad', l: 'Departamento / ciudad', list: [...new Set(S.pedidos.map(p => p.ciudad))] }, { k: 'distrito', l: 'Distrito' }, { k: 'agencia', l: 'Agencia / dirección de entrega', full: 1 }, { k: 'canal', l: 'Canal (Tienda, WhatsApp…)' },
   { k: 'cantidad', l: 'Cantidad', t: 'number', def: 1 }, { k: 'precio', l: 'Precio venta unit. (S/)', t: 'number' },
@@ -440,7 +442,7 @@ function vPedidos(el) {
   } else {
     cuerpo = `<div class="list">${list.map(p => {
       const u = utilPedido(p), proj = enCurso(p);
-      return `<div class="it e-${p.estado}"><div class="it-h"><b>${esc(p.producto)}</b><span class="tag t-${p.estado}">${ESTADOS[p.estado] || p.estado}</span></div>
+      return `<div class="it e-${p.estado}"><div class="it-h"><b>${esc(p.producto)}${window.Inventario ? Inventario.badge(p) : ''}</b><span class="tag t-${p.estado}">${ESTADOS[p.estado] || p.estado}</span></div>
       <div class="it-s">${esc(fch(p))} · ${esc(p.cliente || 'Sin cliente')}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${distritoDe(p) && !String(p.ciudad || '').toLowerCase().includes(distritoDe(p).toLowerCase()) ? ' · ' + esc(distritoDe(p)) : ''} · x${num(p.cantidad)}</div>
       <div class="it-m"><span>Venta<b>${fmt(venta(p))}</b></span><span>Utilidad${proj ? ' (esperada)' : ''}<b class="${cls(u)}">${fmt(u)}</b></span></div>
       <div class="it-a">${acciones(p)}</div></div>`;
@@ -452,7 +454,7 @@ function vPedidos(el) {
   ${fPed.estado && modo !== 'tablero' ? `<div class="chips"><button class="chip on" data-s="">Quitar filtro: ${ESTADOS[fPed.estado]} ✕</button></div>` : ''}
   ${cuerpo}
   <p class="note">La utilidad descuenta IGV, costo, flete, comisiones (%) y renta según Ajustes. En devueltos se pierde el flete × factor de devolución.${modo === 'tablero' ? ' Arrastra cada pedido a otra columna para cambiar su estado.' : ''}</p>`;
-  $('#nuevo').onclick = () => openForm('Nuevo pedido', campoPed(), {}, v => S.pedidos.push({ id: uid(), ...v }));
+  $('#nuevo').onclick = () => openForm('Nuevo pedido', campoPed(), {}, v => { const w = window.Inventario ? Inventario.completar(v) : v; S.pedidos.push({ id: uid(), ...w }); if (window.Inventario) setTimeout(() => Inventario.avisar(w), 300); });
   $('#fq').oninput = e => { fPed.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#fq'); i.focus(); i.setSelectionRange(pos, pos); };
   el.querySelectorAll('#pdm [data-vm]').forEach(b => b.onclick = () => { S.config.pedVista = b.dataset.vm; Store.save(); render(); });
   el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { fPed.estado = fPed.estado === b.dataset.s ? '' : b.dataset.s; render(); });
@@ -460,7 +462,7 @@ function vPedidos(el) {
   el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const p = P(b.dataset.n); p.estado = SIG[p.estado][0]; Store.save(); render(); });
   el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { P(b.dataset.dv).estado = 'devuelto'; Store.save(); render(); });
   el.querySelectorAll('[data-es]').forEach(b => b.onchange = () => { P(b.dataset.es).estado = b.value; Store.save(); render(); });
-  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const p = P(b.dataset.e); openForm('Editar pedido', campoPed(), p, v => Object.assign(p, v)); });
+  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const p = P(b.dataset.e); openForm('Editar pedido', campoPed(), p, v => { Object.assign(p, v); if (window.Inventario) setTimeout(() => Inventario.avisar(p), 300); }); });
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => confirmDel('¿Eliminar este pedido?', () => S.pedidos = S.pedidos.filter(x => x.id !== b.dataset.d)));
   // tablero: arrastrar y soltar para cambiar de estado
   el.querySelectorAll('[data-kp]').forEach(k => { k.ondragstart = e => { try { e.dataTransfer.setData('text/plain', k.dataset.kp); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} k.classList.add('arr'); }; k.ondragend = () => k.classList.remove('arr'); });
@@ -779,7 +781,7 @@ function cargarDemo() {
 // ───────── Navegación ─────────
 const GRUPOS = [
   ['Organización', [['tareas', 'Tareas diarias'], ['whatsapp', 'WhatsApp'], ['mensajes', 'Estructura de mensajes'], ['clases', 'Clases']]],
-  ['Finanzas', [['dashboard', 'Dashboard'], ['calculadora', 'Calculadora'], ['pedidos', 'Pedidos'], ['gastos', 'Gastos'], ['gdia', 'Gastos diarios'], ['proyeccion', 'Proyección']]],
+  ['Finanzas', [['dashboard', 'Dashboard'], ['calculadora', 'Calculadora'], ['pedidos', 'Pedidos'], ['inventario', 'Inventario'], ['gastos', 'Gastos'], ['gdia', 'Gastos diarios'], ['proyeccion', 'Proyección']]],
   ['Publicidad', [['meta', 'Meta Ads'], ['tiktok', 'TikTok Ads'], ['publicidad', 'Publicidad']]],
   ['Tienda', [['tienda', 'Landing / Tienda'], ['tiendahome', 'Página principal'], ['tiendaprod', 'Mis productos']]],
   ['Productos', [['radar', 'Radar diario'], ['investigacion', 'Investigación de mercado'], ['caza', 'Caza diaria'], ['prodtiktok', 'Productos TikTok']]],
@@ -812,7 +814,7 @@ function render() {
   if (S.demo) { el.insertAdjacentHTML('afterbegin', '<div class="demo-bar"><span><b>Datos de ejemplo.</b> Así se ve tu panel con pedidos y gastos.</span><button class="btn btn-sm btn-pri" id="demoOut">Empezar con mis datos</button></div>'); $('#demoOut').onclick = () => ask('Se borrarán los datos de ejemplo para empezar en limpio.', empezarLimpio, 'Empezar limpio'); }
   countUp(el);
 }
-const CORTO = { tienda: 'Tienda', tiendahome: 'Inicio', tiendaprod: 'Prod.', whatsapp: 'WhatsApp', mensajes: 'Mensajes', clases: 'Clases', tareas: 'Tareas', shalomzonas: 'Zonas', dashboard: 'Panel', calculadora: 'Calcular', meta: 'Meta', tiktok: 'TikTok', publicidad: 'Publi.', radar: 'Radar', prodtiktok: 'Prod. TT', gdia: 'Diarios', shalom: 'Shalom', shalompro: 'PRO', descargar: 'Bajar', caza: 'Caza', dlfb: 'Facebook', dltt: 'TikTok', investigacion: 'Invest.', dropi: 'Dropi', aliclick: 'AliClick', proyeccion: 'Proyec.' };
+const CORTO = { tienda: 'Tienda', tiendahome: 'Inicio', tiendaprod: 'Prod.', whatsapp: 'WhatsApp', mensajes: 'Mensajes', inventario: 'Stock', clases: 'Clases', tareas: 'Tareas', shalomzonas: 'Zonas', dashboard: 'Panel', calculadora: 'Calcular', meta: 'Meta', tiktok: 'TikTok', publicidad: 'Publi.', radar: 'Radar', prodtiktok: 'Prod. TT', gdia: 'Diarios', shalom: 'Shalom', shalompro: 'PRO', descargar: 'Bajar', caza: 'Caza', dlfb: 'Facebook', dltt: 'TikTok', investigacion: 'Invest.', dropi: 'Dropi', aliclick: 'AliClick', proyeccion: 'Proyec.' };
 // Menú con secciones fijables: la chincheta de cada sección la sube al grupo «Fijados» (se guarda en S.menuFijos).
 const PIN_M = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/></svg>';
 // grupos del menú que se pliegan y despliegan al tocar su título (se recuerda cuáles están abiertos en S.menuG)
