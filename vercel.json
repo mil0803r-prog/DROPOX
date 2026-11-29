@@ -28,6 +28,9 @@
     },
     "api/clase-imagen.js": {
       "maxDuration": 30
+    },
+    "api/dni.js": {
+      "maxDuration": 15
     }
   },
   "routes": [

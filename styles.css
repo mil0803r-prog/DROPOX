@@ -807,3 +807,8 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 .iv-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:var(--c,#64748b);white-space:nowrap}
 .iv-ac{white-space:nowrap}.iv-ac .btn{margin:2px 2px 2px 0}.iv-auto{opacity:.75}
 .iv-sin{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 10%,var(--card))}
+
+/* Buscar DNI */
+.dni-nom{font-size:clamp(24px,4vw,38px);font-weight:800;line-height:1.15;margin:6px 0 12px}
+.dni-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.dni-p div{background:var(--tile);border-radius:12px;padding:10px 12px}
+.dni-p small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.dni-p b{font-size:17px}
