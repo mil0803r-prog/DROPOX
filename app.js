@@ -424,7 +424,7 @@ function vPedidos(el) {
   const all = S.pedidos.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
   const list = all.filter(p => (!q || [p.producto, p.cliente, p.ciudad, distritoDe(p), p.agencia, p.telefono].join(' ').toLowerCase().includes(q)) && (modo === 'tablero' || !fPed.estado || p.estado === fPed.estado));
   const venta = p => num(p.cantidad) * num(p.precio), fch = p => p.fecha.slice(8) + '/' + p.fecha.slice(5, 7);
-  const acciones = p => `${SIG[p.estado] ? `<button class="btn btn-sm btn-pri" data-n="${p.id}">${SIG[p.estado][1]} →</button>` : ''}${enCurso(p) ? `<button class="btn btn-sm btn-del" data-dv="${p.id}">Devuelto</button>` : ''}<button class="btn btn-sm" data-e="${p.id}">Editar</button><button class="btn btn-sm btn-del" data-d="${p.id}">✕</button>`;
+  const acciones = p => `${SIG[p.estado] ? `<button class="btn btn-sm btn-pri" data-n="${p.id}">${SIG[p.estado][1]} →</button>` : ''}${enCurso(p) ? `<button class="btn btn-sm btn-del" data-dv="${p.id}">Devuelto</button>` : ''}<button class="btn btn-sm" data-dup="${p.id}" title="Crear otro pedido igual a este">⧉ Duplicar</button><button class="btn btn-sm" data-e="${p.id}">Editar</button><button class="btn btn-sm btn-del" data-d="${p.id}">✕</button>`;
   const resumen = `<div class="pd-res">${Object.entries(ESTADOS).map(([k, l]) => { const ps = all.filter(p => p.estado === k); return `<button class="pd-r e-${k} ${fPed.estado === k && modo !== 'tablero' ? 'on' : ''}" data-s="${k}"><span>${l}</span><b>${ps.length}</b><small>${fmt(ps.reduce((a, p) => a + venta(p), 0))}</small></button>`; }).join('')}</div>`;
   let cuerpo;
   if (!list.length) cuerpo = `<div class="card empty">${S.pedidos.length ? 'Ningún pedido coincide con el filtro.' : 'Aún no hay pedidos. Pulsa “+ Nuevo” para registrar el primero.'}</div>`;
@@ -438,7 +438,7 @@ function vPedidos(el) {
   } else if (modo === 'tablero') {
     cuerpo = `<div class="pd-kb">${Object.entries(ESTADOS).map(([k, l]) => {
       const ps = list.filter(p => p.estado === k), tot = ps.reduce((a, p) => a + venta(p), 0);
-      return `<div class="pd-col e-${k}" data-col="${k}"><div class="pd-ch"><b>${l}</b><i>${ps.length}</i><small>${fmt(tot)}</small></div><div class="pd-cb">${ps.length ? ps.map(p => { const u = utilPedido(p); return `<div class="pd-c e-${k}" draggable="true" data-kp="${p.id}"><div class="pd-cn"><b>${esc(p.producto)}${p.variante ? ' <span class="pd-col-t">' + esc(p.variante) + '</span>' : ''}</b><small>${esc(fch(p))}</small></div><div class="pd-cs">${esc(p.cliente || 'Sin cliente')}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${distritoDe(p) && !String(p.ciudad || '').toLowerCase().includes(distritoDe(p).toLowerCase()) ? ' · ' + esc(distritoDe(p)) : ''} · x${num(p.cantidad)}</div><div class="pd-cm"><span>Venta<b>${fmt(venta(p))}</b></span><span>Utilidad<b class="${cls(u)}">${fmt(u)}</b></span></div><div class="pd-ca">${SIG[p.estado] ? `<button class="btn btn-sm btn-pri" data-n="${p.id}">${SIG[p.estado][1]} →</button>` : ''}<button class="btn btn-sm" data-e="${p.id}">Editar</button></div></div>`; }).join('') : '<p class="note pd-v">Suelta aquí</p>'}</div></div>`;
+      return `<div class="pd-col e-${k}" data-col="${k}"><div class="pd-ch"><b>${l}</b><i>${ps.length}</i><small>${fmt(tot)}</small></div><div class="pd-cb">${ps.length ? ps.map(p => { const u = utilPedido(p); return `<div class="pd-c e-${k}" draggable="true" data-kp="${p.id}"><div class="pd-cn"><b>${esc(p.producto)}${p.variante ? ' <span class="pd-col-t">' + esc(p.variante) + '</span>' : ''}</b><small>${esc(fch(p))}</small></div><div class="pd-cs">${esc(p.cliente || 'Sin cliente')}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${distritoDe(p) && !String(p.ciudad || '').toLowerCase().includes(distritoDe(p).toLowerCase()) ? ' · ' + esc(distritoDe(p)) : ''} · x${num(p.cantidad)}</div><div class="pd-cm"><span>Venta<b>${fmt(venta(p))}</b></span><span>Utilidad<b class="${cls(u)}">${fmt(u)}</b></span></div><div class="pd-ca">${SIG[p.estado] ? `<button class="btn btn-sm btn-pri" data-n="${p.id}">${SIG[p.estado][1]} →</button>` : ''}<button class="btn btn-sm" data-dup="${p.id}" title="Duplicar">⧉</button><button class="btn btn-sm" data-e="${p.id}">Editar</button></div></div>`; }).join('') : '<p class="note pd-v">Suelta aquí</p>'}</div></div>`;
     }).join('')}</div>`;
   } else {
     cuerpo = `<div class="list">${list.map(p => {
@@ -463,6 +463,12 @@ function vPedidos(el) {
   el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const p = P(b.dataset.n); p.estado = SIG[p.estado][0]; Store.save(); render(); });
   el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { P(b.dataset.dv).estado = 'devuelto'; Store.save(); render(); });
   el.querySelectorAll('[data-es]').forEach(b => b.onchange = () => { P(b.dataset.es).estado = b.value; Store.save(); render(); });
+  // duplicar: abre el formulario con los mismos datos (fecha de hoy y estado Pendiente) para ajustar lo que cambie, como el color o la cantidad
+  el.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => {
+    const p = P(b.dataset.dup); if (!p) return;
+    const base = { ...p }; ['id', 'fechaEntrega', 'pedidoId', 'lastPed'].forEach(k => delete base[k]); base.fecha = hoy(); base.estado = 'pendiente';
+    openForm('Duplicar pedido', campoPed(p), base, v => { const extra = { ...base, ...v }; const w = window.Inventario ? Inventario.completar(extra) : extra; S.pedidos.push({ ...w, id: uid() }); if (window.Inventario) setTimeout(() => Inventario.avisar(w), 300); toast('Pedido duplicado ✅'); });
+  });
   el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const p = P(b.dataset.e); openForm('Editar pedido', campoPed(p), p, v => { Object.assign(p, v); if (window.Inventario) setTimeout(() => Inventario.avisar(p), 300); }); });
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => confirmDel('¿Eliminar este pedido?', () => S.pedidos = S.pedidos.filter(x => x.id !== b.dataset.d)));
   // tablero: arrastrar y soltar para cambiar de estado
