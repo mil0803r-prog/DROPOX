@@ -373,6 +373,7 @@
         <div class="row">${f('diseno.botonTxt', 'Texto del botón', { type: 'color' })}${f('diseno.fondo', 'Fondo', { type: 'color' })}</div>
         <div class="row">${f('diseno.texto', 'Texto', { type: 'color' })}${f('diseno.precio', 'Precio (verde)', { type: 'color' })}</div>
         <div class="row">${f('diseno.tachado', 'Precio tachado / descuento', { type: 'color' })}${f('diseno.ancho', 'Ancho máximo (px)', { type: 'number' })}</div>
+        ${f('diseno.formulario', 'Estilo del formulario de pedido', { opts: ['Mi formulario (rojo y negro)', 'Colores de mi tienda'] })}
         ${f('diseno.grano', 'Textura de papel (grano)', { check: 1 })}`) +
         card('País y moneda', 'Todo va en soles (S/ · PEN) con pago contraentrega.', `<div class="row">${f('pais.pais', 'País')}${f('pais.moneda', 'Símbolo de moneda')}</div><div class="row">${f('pais.codigo', 'Código (GTQ)')}${f('pais.locale', 'Idioma (es_GT)')}</div>`);
     },
@@ -489,6 +490,8 @@
     pedido(t) {
       return card('Envío y garantía', 'Lo que se muestra en la página del producto y en el pedido.', `${f('envio.gratis', 'Envío gratis', { check: 1 })}<div class="row">${f('envio.costo', 'Costo de envío si no es gratis', { type: 'number' })}${f('envio.productoDias', 'Llegada en el producto (ej. 2 a 5 días)')}</div>
         ${f('envio.dias', 'Tiempo general de entrega')}${f('envio.garantia', 'Garantía de satisfacción', { area: 1, rows: 3 })}
+        <div class="note" style="margin:10px 0 2px"><b>Garantía extendida opcional</b> — aparece en el formulario de pedido, <b>sin marcar</b>. Si el cliente la marca, se suma al total.</div>
+        ${f('envio.garantiaOpc.activa', 'Ofrecer garantía extendida opcional', { check: 1 })}<div class="row">${f('envio.garantiaOpc.titulo', 'Título (ej. Garantía extendida 6 meses)')}${f('envio.garantiaOpc.precio', 'Precio extra (0 = no se ofrece)', { type: 'number' })}</div>${f('envio.garantiaOpc.texto', 'Texto corto bajo el título')}
         ${f('envio.pasos', 'Pasos «Así llega tu pedido» — formato: Paso | Tiempo', { kind: 'pasos', rows: 4 })}
         ${f('confianzaProducto', 'Tres sellos bajo el precio (uno por línea)', { kind: 'lines', rows: 3 })}`) +
         card('Garantía y seguimiento (página de producto)', 'Lo que se ve en la tarjeta de garantía y en «Así llega tu pedido».', `${f('envio.garantiaTitulo', 'Título de la garantía')}<div class="row">${f('envio.pagos.titulo', 'Tarjeta de pagos: título')}${f('envio.pagos.extra', 'Detalle (ej. Atención personalizada)')}</div>${f('envio.pagos.metodo', 'Método de pago (ej. Contraentrega)')}${f('envio.sellosGarantia', 'Sellos de la garantía (uno por línea, máximo 2)', { kind: 'lines', rows: 2, full: 1 })}${f('envio.seguimiento', 'Etiqueta sobre «Así llega tu pedido»')}${f('envio.reaseguro', 'Frase del pie de página', { area: 1, rows: 2, full: 1 })}`) +
