@@ -860,3 +860,18 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 @keyframes mkDraw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.mk.t,.mk-sp polyline{animation:none}.mk-sp polyline{stroke-dashoffset:0}}
 @media (max-width:560px){.mk-grid{grid-template-columns:repeat(2,1fr);gap:9px}.mk.t>b{font-size:22px}.mk-h small{font-size:9.5px}}
+/* Meta Ads: cabecera, barra en vivo, cuenta y fecha más cuidadas */
+.mt-vivo{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,#10b981 28%,var(--line));border-left:4px solid #10b981;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,#10b981 9%,var(--tile)),var(--tile));animation:mkIn .45s both}
+.mt-vivo::first-line{font-weight:600}
+.acct{border-radius:99px;padding:8px 16px;gap:8px 12px;animation:mkIn .45s .06s both}
+.acct i{box-shadow:0 0 0 0 rgba(16,185,129,.55);animation:mkPulse 2s infinite}
+.acct b{font-weight:800}
+.acct code{padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--mut) 10%,transparent)}
+.mt-fb{border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 6px 18px -12px rgba(80,60,160,.4);transition:transform .15s,border-color .15s,box-shadow .15s;animation:mkIn .45s .12s both}
+.mt-fb:hover{transform:translateY(-1px);box-shadow:0 10px 22px -12px rgba(80,60,160,.5)}
+.mt-leyenda{gap:8px}
+.mt-leyenda>span{padding:3px 11px;border-radius:99px;background:color-mix(in srgb,currentColor 10%,transparent);font-weight:600}
+.mt-leyenda>span:last-of-type:not([class]){background:none;font-weight:500}
+@keyframes mkPulse{70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@media (prefers-reduced-motion:reduce){.mt-vivo,.acct,.mt-fb,.acct i{animation:none}}
+.mk .dl:not(.mejor):not(.peor):not(.igual){background:none;padding:2px 0}
