@@ -31,6 +31,9 @@
     },
     "api/dni.js": {
       "maxDuration": 15
+    },
+    "api/aliclick.js": {
+      "maxDuration": 30
     }
   },
   "routes": [
