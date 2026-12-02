@@ -830,3 +830,6 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 .bv{position:absolute;left:50%;transform:translate(-50%,-3px);font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink);white-space:nowrap;pointer-events:none}.bb.neg .bv{transform:translate(-50%,3px)}
 .bch-x{display:flex;margin-top:6px;font-size:11px;color:var(--mut);text-align:center}.bch-x span{overflow:visible;white-space:nowrap}
 @media(max-width:560px){.bch-y{height:170px}.bch-p{height:170px}.bv{display:none}.bc.last .bv,.bb .bv{display:none}}
+
+/* Super Radar: Dropi y AliClick tienen su propia pestaña, así que se oculta el selector interno */
+#sr-body #cseg{display:none}
