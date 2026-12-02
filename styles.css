@@ -834,3 +834,29 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 /* Super Radar: Dropi y AliClick tienen su propia pestaña, así que se oculta el selector interno */
 #sr-body #cseg{display:none}
 .sr-pl{margin-bottom:12px}.sr-pl button{padding:9px 22px;font-size:14px}
+/* Meta Ads: indicadores agrupados con iconos, mini-gráficos y animación */
+.mt-kpis2{display:flex;flex-direction:column;gap:18px;margin-bottom:6px}
+.mk-g h4{margin:0 0 9px 2px;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:10px}
+.mk-g h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.mk.t{position:relative;overflow:hidden;border-left:0;border-radius:18px;padding:14px 15px 0;display:flex;flex-direction:column;gap:2px;min-height:132px;border:1px solid var(--line);background:var(--tile);animation:mkIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms);transition:transform .2s,box-shadow .2s}
+.mk.t:hover{transform:translateY(-3px);box-shadow:0 12px 28px -14px rgba(80,60,160,.35)}
+.mk.t::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.mk.q-bien::before{background:#10b981}.mk.q-medio::before{background:#f59e0b}.mk.q-mal::before{background:#ef4444}
+.mk-h{display:flex;align-items:center;gap:8px}
+.mk-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:color-mix(in srgb,var(--acc,#7c3aed) 12%,transparent)}
+.mk-h small{flex:1;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);line-height:1.25}
+.mk-q{flex:none;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.mk.q-bien .mk-q{background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.18)}.mk.q-medio .mk-q{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.2)}.mk.q-mal .mk-q{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18)}
+.mk.t>b{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
+.mk .dl{align-self:flex-start;margin-top:3px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--mut) 10%,transparent)}
+.mk .dl.mejor{background:rgba(16,185,129,.13)}.mk .dl.peor{background:rgba(239,68,68,.12)}
+.mk-sp{display:block;width:calc(100% + 30px);height:34px;margin:auto -15px 0;color:var(--acc,#7c3aed);opacity:.9}
+.mk.q-bien .mk-sp{color:#10b981}.mk.q-medio .mk-sp{color:#f59e0b}.mk.q-mal .mk-sp{color:#ef4444}
+.mk-sp polyline{fill:none;stroke:currentColor;stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:mkDraw 1.1s .3s ease-out forwards}
+.mk-sp .mk-fill{fill:currentColor;opacity:.12;stroke:none}
+.mk:not(:has(.mk-sp)){padding-bottom:14px}
+@keyframes mkIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mkDraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.mk.t,.mk-sp polyline{animation:none}.mk-sp polyline{stroke-dashoffset:0}}
+@media (max-width:560px){.mk-grid{grid-template-columns:repeat(2,1fr);gap:9px}.mk.t>b{font-size:22px}.mk-h small{font-size:9.5px}}
