@@ -58,7 +58,7 @@
     if (st.cargando) return; st.cargando = true; st.error = ''; pintar();
     const [from, to] = rango(st.per), hasta = iso(mas(new Date(to + 'T12:00:00'), 1)); let todos = [], cap = false;
     try {
-      for (let i = 0; i < 10; i++) { const d = await ex('list_orders', { from, until: hasta, start: i * 100, result_number: 100 }), L = buscaArr(d); todos = todos.concat(L); if (L.length < 100) break; if (i === 9) cap = true; }
+      for (let i = 0; i < 20; i++) { const d = await ex('list_orders', { from, until: hasta, start: i * 50, result_number: 50 }), L = buscaArr(d); todos = todos.concat(L); if (L.length < 50) break; if (i === 19) cap = true; }
       const vistos = new Set(); st.O = todos.map(normalizar).filter(o => (o.id ? !vistos.has(o.id) && vistos.add(o.id) : true));
       st.cap = cap; st.ult = Date.now(); st.falta = false;
     } catch (e) { st.error = e.message; st.falta = !!e.falta; }
@@ -140,7 +140,7 @@
     ${card('Cobros por día', 'pedidos entregados por día', tablaG(porDia(O).filter(x => x.ent).reverse(), [['Día', r => esc(f2(r.f))], ['Entregados', r => ent(r.ent), 1], ['Recaudo', r => sol(r.entM), 1]]))}`;
   const conTab = () => { const ks = Object.keys(st.raw);
     return `${card('Conexión con Dropi', 'API de solo lectura · en vivo', `<div class="ac-con"><div>${st.error ? `<p class="t-rojo">⚠ ${esc(st.error)}</p>` : st.ult ? `<p class="t-verde">🟢 Conectado · actualizado ${new Date(st.ult).toLocaleTimeString('es-PE')}${st.cap ? ' · se muestran los primeros 1,000 pedidos del período' : ''}</p>` : '<p>Sin conectar todavía.</p>'}
-      <ol><li>En Vercel → Settings → Environment Variables agrega <code>DROPI_TOKEN</code> con tu token (Sensitive). <b>Nunca lo pegues en el chat.</b></li><li>Agrega también <code>DROPI_URL</code> con la dirección del servidor de Dropi que te dieron junto al token.</li><li>Haz <b>Redeploy</b> y recarga el panel.</li></ol></div></div>
+      <ol><li>En Vercel → Settings → Environment Variables agrega <code>DROPI_TOKEN</code> con tu token (Sensitive). <b>Nunca lo pegues en el chat.</b></li><li>Agrega también <code>DROPI_API_BASE</code> = <code>https://api.dropi.pe</code>.</li><li>Haz <b>Redeploy</b> y recarga el panel.</li></ol></div></div>
       <div class="field" style="max-width:320px"><label>Costo por devolución (S/ por pedido devuelto)</label><input id="dd-dev" type="number" min="0" step="any" value="${Number(cfg().costoDevol) || 0}"><div class="note">Se usa para «Descuento por devueltos» y «Utilidad descontando devueltos».</div></div>`)}
       ${card('Respuestas del servidor', 'sirven para revisar que cada dato llegue bien', ks.length ? ks.slice(0, 6).map(k => `<details class="ac-raw"><summary>${esc(k.slice(0, 90))}</summary><pre>${esc(JSON.stringify(st.raw[k], null, 1).slice(0, 2500))}</pre></details>`).join('') : '<div class="ac-vacio">Todavía no hay respuestas.</div>')}`; };
 
