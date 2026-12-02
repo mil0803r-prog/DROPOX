@@ -834,16 +834,23 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 /* Super Radar: Dropi y AliClick tienen su propia pestaña, así que se oculta el selector interno */
 #sr-body #cseg{display:none}
 .sr-pl{margin-bottom:12px}.sr-pl button{padding:9px 22px;font-size:14px}
-/* Meta Ads: indicadores simples y profesionales */
-.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:6px}
-.mk.t{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:14px;background:var(--tile);padding:14px 16px;display:flex;flex-direction:column;gap:3px;box-shadow:none;position:relative}
-.mk.t::before{content:"";position:absolute;left:16px;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--line)}
-.mk.q-bien::before{background:#10b981}.mk.q-medio::before{background:#f59e0b}.mk.q-mal::before{background:#ef4444}
+/* Meta Ads: tarjetas con contorno de color según la mejora contra el periodo anterior */
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:8px}
+.mk.t{--cm:var(--line);position:relative;display:flex;flex-direction:column;gap:4px;min-height:0;height:auto;padding:16px 18px 15px;border-radius:18px;border:2px solid var(--cm);border-left:2px solid var(--cm);background:var(--tile);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 20px -16px rgba(40,30,90,.35);transition:transform .18s,box-shadow .18s}
+.mk.t:hover{transform:translateY(-2px);box-shadow:0 14px 28px -16px color-mix(in srgb,var(--cm) 70%,transparent)}
+.mk.t::before{display:none}
+.mk.mj-bien{--cm:#22c55e}.mk.mj-mal{--cm:#ef4444}
+.mk.mj-bien.mj-fuerte{box-shadow:0 0 0 4px rgba(34,197,94,.14),0 10px 24px -16px rgba(34,197,94,.7)}
+.mk.mj-mal.mj-fuerte{box-shadow:0 0 0 4px rgba(239,68,68,.13),0 10px 24px -16px rgba(239,68,68,.7)}
 .mk.q-bien,.mk.q-medio,.mk.q-mal{background:var(--tile)}
-.mk.t>small:first-child{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);line-height:1.3;min-height:28px}
-.mk.t>b{font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:2px}
-.mk .dl{font-size:12px;font-weight:600;margin-top:2px}
-@media (max-width:560px){.mk-grid{grid-template-columns:repeat(2,1fr);gap:9px}.mk.t>b{font-size:21px}.mk.t{padding:12px}}
-/* barras superiores sobrias */
+.mk.t>small:first-child{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);line-height:1.35;min-height:28px}
+.mk.t>b{font-family:'Sora','Plus Jakarta Sans',system-ui,sans-serif;font-size:27px;font-weight:700;letter-spacing:-.025em;line-height:1.1;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.mk .dl{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--mut) 12%,transparent);color:var(--mut)}
+.mk .dl.mejor{background:rgba(34,197,94,.14);color:#15803d}.mk .dl.peor{background:rgba(239,68,68,.13);color:#b91c1c}
+:root[data-theme=dark] .mk .dl.mejor{color:#4ade80}:root[data-theme=dark] .mk .dl.peor{color:#f87171}
+.mk .dl:not(.mejor):not(.peor):not(.igual){background:none;padding:3px 0}
+@media (max-width:560px){.mk-grid{grid-template-columns:repeat(2,1fr);gap:10px}.mk.t>b{font-size:21px}.mk.t{padding:13px}}
 .mt-vivo{border-left:4px solid #10b981}
-.mk.t{min-height:0;height:auto}
+html .mk.t,html[data-skin=estudio] .mk.t{border:2px solid var(--cm);background:var(--tile)}
+html[data-skin=estudio] .mk.t{background:var(--card)}
+.mk.t>b,.mk.q-bien>b,.mk.q-medio>b,.mk.q-mal>b{color:var(--ink)!important}

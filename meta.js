@@ -229,11 +229,12 @@ const Meta = (() => {
     let idx = 0;
     const tile = ([k, l, g, f, dir]) => {
       const v = g(T), q = calidad(k, v), pv = P ? g(P) : null, ch = cambio(dir, v, pv);
-      return `<div class="t mt-k mk ${q ? 'q-' + q : ''}"><small>${l}</small><b>${f(v, { m: T })}</b>${k === 'resultados' && tipoRes ? `<small class="mt-tipo">${esc(tipoRes)}</small>` : ''}${ch || '<span class="dl">&nbsp;</span>'}</div>`;
+      let mj = ''; if (dir && pv && isFinite(v) && isFinite(pv) && v != null) { const p = (v - pv) / Math.abs(pv) * 100 * dir; if (Math.abs(p) >= 1) mj = (p > 0 ? 'mj-bien' : 'mj-mal') + (Math.abs(p) >= 25 ? ' mj-fuerte' : ''); }
+      return `<div class="t mt-k mk ${q ? 'q-' + q : ''} ${mj}"><small>${l}</small><b>${f(v, { m: T })}</b>${k === 'resultados' && tipoRes ? `<small class="mt-tipo">${esc(tipoRes)}</small>` : ''}${ch || '<span class="dl">&nbsp;</span>'}</div>`;
     };
     const vis = KPIS.filter(([k, , g, , , opc]) => { if (!opc) return true; if (typeof opc === 'string') { const q = opc.split(':')[1]; return !esRes(q) && (g(T) || 0) > 0; } return (g(T) || 0) > 0; });
     const pr = prevR ? `${f1(prevR[0])} – ${f1(prevR[1])}` : '';
-    return `<div class="mk-grid">${vis.map(tile).join('')}</div><p class="mt-leyenda"><span class="q-bien">● Bien</span><span class="q-medio">● Regular</span><span class="q-mal">● Mejorar</span>${pr ? `<span>Cambio contra ${pr}</span>` : ''}<button type="button" class="btn btn-sm" id="mmetas">🎯 Ajustar metas</button></p>`;
+    return `<div class="mk-grid">${vis.map(tile).join('')}</div><p class="mt-leyenda"><span class="q-bien">● Contorno verde: mejoró</span><span class="q-mal">● Contorno rojo: empeoró</span><span>● Gris: sin cambio</span>${pr ? `<span>Comparado con ${pr}</span>` : ''}<button type="button" class="btn btn-sm" id="mmetas">🎯 Ajustar metas</button></p>`;
   }
   function ventanaMetas() {
     const m = S.config.metaMetas || {};
