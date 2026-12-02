@@ -91,3 +91,4 @@ html[data-skin=estudio] .tabs a.on svg{opacity:1;color:var(--acc2)}
 .est-kl a.on,.est-kl a:hover{background:var(--accsoft)}.est-kl p{padding:16px;color:var(--mut);margin:0;text-align:center}
 
 @media (max-width:699px){.est-s kbd{display:none}}
+html[data-skin=estudio] .t[class*="tn-"]{border:1px solid var(--line);border-top:4px solid var(--tn);background:color-mix(in srgb,var(--tn) 9%,var(--card))}

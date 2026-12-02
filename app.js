@@ -241,13 +241,17 @@ function serie(tipo, metric) {
 function barChart(items, metric) {
   const vals = items.map(i => i.v);
   if (!vals.some(v => v !== 0)) return '<div class="empty">Aún no hay datos para este gráfico.</div>';
-  const W = 600, H = 180, t = 10, b = 22, n = items.length, lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
-  const y = v => t + (hi - v) / ((hi - lo) || 1) * (H - t - b), y0 = y(0), bw = W / n, k = Math.ceil(n / 8);
-  const f = v => metric === 'pedidos' ? v : fmt(v);
-  return `<svg viewBox="0 0 ${W} ${H}" class="bars">${items.map((it, i) => {
-    const yy = y(it.v), x = i * bw + bw * .16, w = bw * .68, col = metric === 'utilidad' ? (it.v < 0 ? '#ef4444' : '#10b981') : '#334155';
-    return `<rect x="${x.toFixed(1)}" y="${Math.min(yy, y0).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(it.v ? 2 : 0, Math.abs(yy - y0)).toFixed(1)}" rx="3" fill="${col}"><title>${esc(it.l)}: ${f(it.v)}</title></rect>`;
-  }).join('')}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--line)"/>${items.map((it, i) => i % k === 0 ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${it.l}</text>` : '').join('')}</svg>`;
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = (hi - lo) || 1, n = items.length, k = Math.ceil(n / 8), zero = hi / span * 100;
+  const f = v => (metric === 'pedidos' ? String(v) : fmt(v)), corto = v => (metric === 'pedidos' ? String(Math.round(v)) : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'k' : String(Math.round(v))));
+  const mx = vals.indexOf(Math.max(...vals)), mostrar = n <= 14;
+  const bars = items.map((it, i) => {
+    const pos = it.v >= 0, h = Math.max(it.v ? 1.2 : 0, Math.abs(it.v) / span * 100), top = pos ? zero - h : zero;
+    const cls2 = metric === 'utilidad' ? (pos ? 'pos' : 'neg') : 'acc';
+    const lab = it.v && (mostrar || i === mx) ? `<em class="bv" style="${pos ? 'bottom:100%' : 'top:100%'}">${corto(it.v)}</em>` : '';
+    return `<div class="bc${i === n - 1 ? ' last' : ''}" title="${esc(it.l)}: ${f(it.v)}"><i class="bb ${cls2}" style="top:${top.toFixed(2)}%;height:${h.toFixed(2)}%">${lab}</i></div>`;
+  }).join('');
+  const xs = items.map((it, i) => `<span style="flex:1">${i % k === 0 ? esc(it.l) : ''}</span>`).join('');
+  return `<div class="bch"><div class="bch-y"><span>${corto(hi)}</span><span>${lo < 0 ? corto(lo) : '0'}</span></div><div class="bch-m"><div class="bch-p"><u style="top:0"></u><u style="top:${zero.toFixed(2)}%" class="z"></u>${lo < 0 ? '<u style="bottom:0"></u>' : ''}${bars}</div><div class="bch-x">${xs}</div></div></div>`;
 }
 function stackBar(segs) {
   const tot = segs.reduce((s, x) => s + Math.max(0, x[1]), 0) || 1, v = segs.filter(s => s[1] > 0);
@@ -378,21 +382,28 @@ function vDashboard(el) {
   <div class="card card-row per"><div><small class="cap">Periodo</small><b>Hola, ${esc(S.config.nombre || 'emprendedor')}</b></div>
     <select id="per">${Object.entries(PERIODOS).map(([k, l]) => `<option value="${k}" ${k === pk ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   <div class="hero ${N < 0 ? 'h-neg' : 'h-pos'}"><small>UTILIDAD NETA REAL</small><div class="n" data-count="${N}">${fmt(N)}</div><span>después de gastos fijos y variables</span></div>
+  <div class="dg"><h4>Dinero</h4><span>Lo que entró y lo que gastaste en el periodo</span></div>
   <div class="tiles">
     ${tile('Ventas entregadas', fmt(A.D.ventas), `${A.ent.length} entregados`, '', 'azul')}
     ${tile('Utilidad de pedidos', fmt(A.utilPed), 'antes de gastos', cls(A.utilPed), A.utilPed >= 0 ? 'verde' : 'rojo')}
     ${tile('Gastos variables', fmt(A.vars), 'pauta y otros', '', 'ambar')}
     ${tile('Gastos fijos', fmt(A.fijos), 'fijos + suscripciones', '', 'morado')}
+  </div>
+  <div class="dg"><h4>Pedidos y entregas</h4><span>Cómo van tus envíos</span></div>
+  <div class="tiles">
     ${tile('Pedidos', A.P.length, `${A.curso.length} en curso`, '', 'turq')}
     ${tile('Tasa de entrega', A.tasa === null ? '—' : pct(A.tasa), `${A.dev.length} devueltos`, A.tasa !== null && A.tasa < 70 ? 'warn' : '', A.tasa === null ? 'gris' : A.tasa >= 80 ? 'verde' : A.tasa >= 70 ? 'ambar' : 'rojo')}
     ${tile('Por cobrar', fmt(A.porCobrar), 'en proceso', '', 'ambar')}
     ${tile('Utilidad esperada', fmt(A.curso.reduce((s, p) => s + utilPedido(p), 0)), 'de pedidos en curso', '', 'verde')}
+  </div>
+  <div class="dg"><h4>Publicidad · Meta Ads</h4><span>Gasto y costo por resultado</span></div>
+  <div class="tiles">
     ${tile('Meta Ads · gasto' + (S.metaAuto ? ' 🟢' : ''), conMeta ? fmt(A.metaGasto) : '—', conMeta ? (S.metaAuto ? 'en vivo desde Meta' : 'datos importados') + ` · ${A.metaDias} días` : 'Abre Meta Ads para conectar', '', conMeta ? 'azul' : 'gris')}
     ${tile('CPA por pedido (Meta)', cpaPed === null ? '—' : fmt(cpaPed), conMeta ? `gasto ÷ ${pNC} pedidos${pctU(cpaPed, uPed)}` : 'sin datos de Meta', '', tonoCpa(cpaPed, uPed))}
     ${tile('CPA por entregado (Meta)', cpaEnt === null ? '—' : fmt(cpaEnt), conMeta ? `gasto ÷ ${A.ent.length} entregados${pctU(cpaEnt, uEnt)}` : 'sin datos de Meta', '', tonoCpa(cpaEnt, uEnt))}
-    ${window.Inventario && Inventario.resumen().n ? (() => { const R = Inventario.resumen(); return tile('Inventario a costo', fmt(R.valor), `${R.n} producto${R.n > 1 ? 's' : ''} en stock`, '', 'morado') + tile('Stock bajo', R.bajos, 'por reponer pronto', '', R.bajos ? 'ambar' : 'gris') + tile('Agotados', R.agot, 'sin stock disponible', '', R.agot ? 'rojo' : 'gris') + tile('Sin enlazar', R.sin, 'pedidos sin producto en Inventario', '', R.sin ? 'ambar' : 'verde'); })() : ''}
     ${tile('Compras en Meta', conMeta ? A.metaCompras : '—', conMeta && A.metaCompras ? `CPA Meta ${fmt(A.metaGasto / A.metaCompras)}` : 'según el píxel', '', conMeta ? (A.metaCompras ? 'turq' : 'gris') : 'gris')}
   </div>
+  ${window.Inventario && Inventario.resumen().n ? `<div class="dg"><h4>Inventario</h4><span>Stock conectado a tus pedidos</span></div><div class="tiles">${(() => { const R = Inventario.resumen(); return tile('Inventario a costo', fmt(R.valor), `${R.n} producto${R.n > 1 ? 's' : ''} en stock`, '', 'morado') + tile('Stock bajo', R.bajos, 'por reponer pronto', '', R.bajos ? 'ambar' : 'gris') + tile('Agotados', R.agot, 'sin stock disponible', '', R.agot ? 'rojo' : 'gris') + tile('Sin enlazar', R.sin, 'pedidos sin producto en Inventario', '', R.sin ? 'ambar' : 'verde'); })()}</div>` : ''}
   <div class="card card-row"><small class="cap">Gráficos por</small><div class="seg" id="met">${[['ventas', 'Ventas'], ['utilidad', 'Utilidad'], ['pedidos', 'Pedidos']].map(([k, l]) => `<button data-k="${k}" class="${k === metrica ? 'on' : ''}">${l}</button>`).join('')}</div></div>
   <div class="card"><div class="chart-h"><div><h3>Por día</h3><p class="sub">${mTit} · últimos 30 días${uni}</p></div><button class="btn btn-sm" data-t="dia">${tabla.dia ? 'Ver gráfico' : 'Ver tabla'}</button></div>${tabla.dia ? tbl(dia) : barChart(dia, metrica)}</div>
   <div class="card"><div class="chart-h"><div><h3>Por semana</h3><p class="sub">${mTit} · últimas 12 semanas, de lunes a domingo${uni}</p></div><button class="btn btn-sm" data-t="sem">${tabla.sem ? 'Ver gráfico' : 'Ver tabla'}</button></div>${tabla.sem ? tbl(sem) : barChart(sem, metrica)}</div>
