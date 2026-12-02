@@ -18,12 +18,10 @@
     top.innerHTML = `<button type="button" class="est-s" id="estS">${IC.lupa}<span>Buscar…</span><kbd>Ctrl K</kbd></button><button type="button" class="est-bell" id="estB" aria-label="Avisos">${IC.campana}${n ? `<i>${n}</i>` : ''}</button>`;
     if (marca) marca.after(top); else t.prepend(top);
     const bot = document.createElement('div'); bot.className = 'est-bot';
-    bot.innerHTML = `<div class="est-promo" id="estP"><b>Pregúntale al asistente</b><span>Te dice cómo va tu negocio: pedidos, stock, publicidad y utilidad.</span></div>
-      <div class="est-user"><div class="est-av">${esc(nombre.charAt(0).toUpperCase())}</div><div><b>${esc(nombre)}</b><small>Administrador</small></div><button type="button" class="est-i" id="estT" aria-label="Cambiar tema">${IC.sol}</button><button type="button" class="est-i" id="estO" aria-label="Cerrar sesión">${IC.salir}</button></div>`;
+    bot.innerHTML = `<div class="est-user"><div class="est-av">${esc(nombre.charAt(0).toUpperCase())}</div><div><b>${esc(nombre)}</b><small>Administrador</small></div><button type="button" class="est-i" id="estT" aria-label="Cambiar tema">${IC.sol}</button><button type="button" class="est-i" id="estO" aria-label="Cerrar sesión">${IC.salir}</button></div>`;
     t.appendChild(bot);
     document.getElementById('estS').onclick = paleta;
     document.getElementById('estB').onclick = () => { const f = document.getElementById('fab'); if (f) f.click(); };
-    document.getElementById('estP').onclick = () => { const f = document.getElementById('fab'); if (f) f.click(); };
     document.getElementById('estT').onclick = () => { const b = document.getElementById('tema'); if (b) b.click(); };
     document.getElementById('estO').onclick = () => { if (window.Nube && Nube.activo) ask('¿Cerrar sesión en este dispositivo? Tus datos quedan guardados en tu cuenta.', () => Nube.salir(), 'Cerrar sesión'); else toast('No hay una sesión iniciada'); };
   }

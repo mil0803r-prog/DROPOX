@@ -172,7 +172,7 @@
   }
   function mostrar() {
     if (!st.O && !st.cargando) cargar(); else pintar();
-    clearInterval(st.timer); st.timer = setInterval(() => { if (activa() && !document.hidden && !st.cargando) cargar(); }, 300000);
+    clearInterval(st.timer); st.timer = setInterval(() => { if (activa() && !document.hidden && !st.cargando) cargar(); }, 90000);
   }
   window.AdminDrop = { vista: () => { mostrar(); return true; } };
   if ((location.hash || '').slice(1) === 'admindrop') render();
