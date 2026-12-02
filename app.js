@@ -800,6 +800,7 @@ function cargarDemo() {
 // ───────── Navegación ─────────
 // ───────── Navegación ─────────
 const GRUPOS = [
+  ['Agencias Shalom', [['shalom', 'Agencias Shalom'], ['shalompro', 'Puntos PRO'], ['shalomzonas', 'Cobertura']]],
   ['Organización', [['tareas', 'Tareas diarias'], ['whatsapp', 'WhatsApp'], ['mensajes', 'Estructura de mensajes'], ['clases', 'Clases']]],
   ['Finanzas', [['dashboard', 'Dashboard'], ['calculadora', 'Calculadora'], ['pedidos', 'Pedidos'], ['inventario', 'Inventario'], ['dni', 'Buscar DNI'], ['gastos', 'Gastos'], ['gdia', 'Gastos diarios'], ['proyeccion', 'Proyección']]],
   ['Publicidad', [['meta', 'Meta Ads'], ['tiktok', 'TikTok Ads'], ['publicidad', 'Publicidad']]],
@@ -807,7 +808,6 @@ const GRUPOS = [
   ['Productos', [['radar', 'Radar diario'], ['investigacion', 'Investigación de mercado'], ['caza', 'Caza diaria'], ['prodtiktok', 'Productos TikTok']]],
   ['Descargadores', [['dlfb', 'Facebook'], ['dltt', 'TikTok']]],
   ['Aliclik', [['adminali', 'Admin Aliclik']]],
-  ['Shalom', [['shalom', 'Agencias Shalom'], ['shalompro', 'Puntos PRO'], ['shalomzonas', 'Públicos por zona']]],
 ];
 const TABS = GRUPOS.flatMap(g => g[1]);
 const NAV_ALIAS = { dropi: 'caza', aliclick: 'caza', descargar: 'dltt' };
@@ -828,6 +828,11 @@ function render() {
   asegurarCuentas();
   if (!S.config.collarV1) { S.config.collarV1 = 1; S.config.periodo = 'collar'; Store.save(); } // una vez: Publicidad y Dashboard parten desde que empezó el collar
   try { sincEstados(); } catch (e) { console.error(e); }
+  if (!S.config.shalomV1) { // una vez: el grupo se llama «Agencias Shalom» y va hasta arriba, abierto
+    S.config.shalomV1 = 1; const ren = o => { if (o && o['Shalom'] !== undefined) { o['Agencias Shalom'] = o['Shalom']; delete o['Shalom']; } };
+    ren(S.menuOrden); ren(S.menuG); S.menuG = S.menuG || {}; S.menuG['Agencias Shalom'] = true;
+    S.menuGOrden = ['Agencias Shalom'].concat((S.menuGOrden || []).filter(x => x !== 'Shalom' && x !== 'Agencias Shalom')); Store.save(); try { pintarMenu(); } catch (e) {}
+  }
   const key = VIEWS[vista] ? vista : 'dashboard';
   marcarMenu(key);
   aplicarTema();
