@@ -21,10 +21,10 @@
   function pasos() {
     return `<details class="card" open><summary><b>⚪ Falta conectar la consulta de DNI</b> — toca para ver cómo</summary>
       <ol class="note" style="line-height:1.8;margin:8px 0 0 18px">
-        <li>Crea una cuenta gratis en <b>apis.net.pe</b> (o en <b>decolecta.com</b>) y copia tu <b>token</b>.</li>
+        <li>Crea una cuenta gratis en <b>decolecta.com</b> (o en <b>apis.net.pe</b>) y copia tu <b>token</b>.</li>
         <li>Entra a tu proyecto en <b>vercel.com → Settings → Environment Variables</b>.</li>
         <li>Agrega <code>DNI_TOKEN</code> con tu token (márcalo como <b>Sensitive</b>). <b>No lo pegues en el chat.</b></li>
-        <li>Si usas decolecta, agrega también <code>DNI_PROVIDER</code> = <code>decolecta</code>. Con apis.net.pe no hace falta.</li>
+        <li>Con decolecta no hace falta nada más. Si usas apis.net.pe, agrega también <code>DNI_PROVIDER</code> = <code>apisnet</code>.</li>
         <li>En <b>Deployments</b> toca <b>Redeploy</b> y vuelve aquí.</li></ol></details>`;
   }
 
