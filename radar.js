@@ -108,6 +108,13 @@
 
   function vista(el) {
     const g = cfg(), K = KIT();
+    if (window.SuperRadar && SuperRadar.plat === 'aliclick' && tab === 'hoy') {
+      el.innerHTML = `${secH('radar', 'Radar diario · AliClick', 'Productos para vender, con datos de AliClick')}
+      <div class="seg" id="rseg" style="margin-bottom:14px"><button data-t="hoy" class="on">Radar de hoy</button><button data-t="kit">Kit y prompt</button></div>
+      <div class="card"><h3>Todavía no hay un radar de AliClick</h3><p class="rk-p">El radar de hoy que ves en Dropi se genera con los datos de ventas y proveedores de Dropi. Para AliClick aún no se ha corrido. Pídele a Claude «haz el radar de hoy de AliClick» y se guarda aquí.</p><p class="note">Mientras tanto, usa <b>Caza diaria</b> y <b>Investigación de mercado</b> de AliClick, que sí guardan tus propios productos, y el <b>Kit y prompt</b>, que sirve para las dos plataformas.</p></div>`;
+      el.querySelectorAll('#rseg button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+      return;
+    }
     const filas = HOY.filas.map(f => evaluar(f, g)).sort((a, b) => b.v7 - a.v7);
     const cuenta = v => filas.filter(x => x.v === v).length;
     const camp = (k, l, suf) => `<div class="field"><label>${l}</label><input data-rc="${k}" type="number" step="any" min="0" inputmode="decimal" value="${g[k]}"></div>`;

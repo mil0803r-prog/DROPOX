@@ -77,17 +77,18 @@
   const TC = 3.75; // tipo de cambio de referencia USD a soles, solo para comparar
   const PERU = { no: ['No existe en Perú', 'rv-ok'], parcial: ['Parecido en Perú', 'rv-mid'], si: ['Ya existe en Perú', 'rv-no'] };
   function vTikTok(el) {
-    const R = window.TIKTOK_PROD, items = R ? R.items : [];
+    const R = window.TIKTOK_PROD, items = R ? R.items : [], pl = window.SuperRadar ? SuperRadar.plat : 'dropi', PN = pl === 'aliclick' ? 'AliClick' : 'Dropi';
+    const gu = (S.ttSel = S.ttSel || {})[pl] = (S.ttSel || {})[pl] || [];
     const cnt = k => items.filter(x => x.peru[0] === k).length;
-    const L = items.filter(x => fTT === 'todos' || x.peru[0] === fTT);
+    const L = items.filter(x => fTT === 'todos' || (fTT === 'guardados' ? gu.includes(x.id) : x.peru[0] === fTT));
     const lk = (a, u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a)}</a>`;
     const tile = (l, v) => `<div class="t"><small>${l}</small><b>${v}</b></div>`;
     const chip = (k, l, n) => `<button class="chip ${fTT === k ? 'on' : ''}" data-ft="${k}">${l}<i>${n}</i></button>`;
-    el.innerHTML = `${secH('caza', 'Productos TikTok', 'Lo que más vende en TikTok Shop, cruzado con Dropi y AliClick Perú')}
+    el.innerHTML = `${secH('caza', 'Productos TikTok · ' + PN, 'Lo que más vende en TikTok Shop. Guarda los que quieres probar en ' + PN)}
     <div class="card"><h3>Corrida del ${esc(R ? R.fecha : '')}</h3>
       <p class="rk-p">Productos de TikTok Shop de Estados Unidos con ventas registradas en DropKiller, de precio bajo y fáciles de explicar, sin marcas registradas ni suplementos. Para cada uno revisé si ya existe en Dropi o en AliClick de Perú: los que <b>no existen</b> son oportunidades para importar o buscar proveedor.</p>
       <p class="note">Ojo: DropKiller solo tiene 2 días de historial de ventas de estos productos, así que las cifras de 7 y 30 días son iguales y deben leerse como una muestra, no como un mes completo. Los precios están en dólares; en soles son una referencia al cambio de S/ ${TC}.</p></div>
-    <div class="chips">${chip('todos', 'Todos', items.length)}${chip('no', 'No existe en Perú', cnt('no'))}${chip('parcial', 'Parecido en Perú', cnt('parcial'))}${chip('si', 'Ya existe en Perú', cnt('si'))}</div>
+    <div class="chips">${chip('todos', 'Todos', items.length)}${chip('no', 'No existe en Perú', cnt('no'))}${chip('parcial', 'Parecido en Perú', cnt('parcial'))}${chip('si', 'Ya existe en Perú', cnt('si'))}${chip('guardados', '⭐ Guardados en ' + PN, gu.length)}</div>
     ${L.map((x, i) => `<div class="card fk">
       <div class="fk-h"><div class="fk-r">#${i + 1}</div><div class="fk-t"><b>${esc(x.n)}</b><small>${esc(x.vend)} · ${esc(x.cat || 'TikTok Shop EE. UU.')}</small></div></div>
       <div class="tiles fk-tl">${tile('Precio EE. UU.', 'US$ ' + x.usd.toFixed(2))}${tile('Equivale a', fmt(x.usd * TC))}${tile('Vendidas (muestra)', x.s30.toLocaleString('es-PE'))}${tile('Facturación (muestra)', 'US$ ' + x.fact30.toLocaleString('es-PE'))}${tile('Calificación', x.rating + ' ★')}${tile('Reseñas', x.rev.toLocaleString('es-PE'))}${tile('Visto desde', esc(x.visto))}${tile('Videos en TikTok', x.adsN)}</div>
@@ -99,8 +100,9 @@
       <div class="fk-ph"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">${lk('Ver en TikTok Shop', x.url)}</div>
       <p class="fk-lk">${lk('TikTok Shop', x.url)} · ${lk('DropKiller', x.dk)} · ${lk('AliExpress', 'https://www.aliexpress.com/wholesale?SearchText=' + encodeURIComponent(x.n.split(/[·]/)[0].trim()))} · ${lk('Amazon', 'https://www.amazon.com/s?k=' + encodeURIComponent(x.n.split(/[·]/)[0].trim()))}</p>
       <p class="note">Falta el costo en origen: búscalo en AliExpress o con un proveedor, y ponlo en la Calculadora.</p>
-      <div class="it-a" style="margin:8px 0 0"><button class="btn btn-sm" data-tc="${x.id}">Calcular</button></div></div>`).join('')}`;
+      <div class="it-a" style="margin:8px 0 0"><button class="btn btn-sm" data-tc="${x.id}">Calcular</button> <button class="btn btn-sm" data-tg="${x.id}">${gu.includes(x.id) ? '⭐ Guardado en ' + PN : '☆ Guardar en ' + PN}</button></div></div>`).join('')}${L.length ? '' : `<div class="empty">${fTT === 'guardados' ? 'Aún no guardas productos en ' + PN + '. Toca «☆ Guardar» en el que quieras probar.' : 'Sin productos.'}</div>`}`;
     el.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { fTT = b.dataset.ft; render(); });
+    el.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { const i = gu.indexOf(b.dataset.tg); if (i < 0) gu.push(b.dataset.tg); else gu.splice(i, 1); Store.save(); render(); });
     el.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { const x = items.find(y => y.id === b.dataset.tc); Object.assign(C, { nombre: x.n, precio: Math.round(x.usd * TC), costo: 0 }); guardarCalc(); toast('Producto enviado a la Calculadora'); go('calculadora'); });
   }
 
@@ -140,18 +142,18 @@
   const pct1 = n => n.toFixed(0) + '%';
 
   function vInvest(el) {
-    const todos = lista('invest'), L = todos.filter(x => fInv === 'todos' || x.veredicto === fInv).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    const pl = window.SuperRadar ? SuperRadar.plat : 'dropi', todos = lista('invest').filter(x => (x.fuente || 'dropi') === pl), L = todos.filter(x => fInv === 'todos' || x.veredicto === fInv).sort((a, b) => b.fecha.localeCompare(a.fecha));
     const campos = () => [{ k: 'fecha', l: 'Fecha', t: 'date', def: hoy(), req: 1 }, { k: 'producto', l: 'Producto', req: 1, full: 1 },
       { k: 'nicho', l: 'Nicho / mercado' }, { k: 'publico', l: 'Público objetivo' },
       { k: 'competencia', l: 'Competencia', t: 'select', opts: COMP, def: 'media' }, { k: 'precioMercado', l: 'Precio del mercado (S/)', t: 'number' },
       { k: 'veredicto', l: 'Veredicto', t: 'select', opts: VER, def: 'seguir', full: 1 },
       { k: 'problema', l: 'Problema que resuelve', full: 1 }, { k: 'angulos', l: 'Ángulos de venta', full: 1 },
       { k: 'competidores', l: 'Competidores / enlaces', full: 1 }, { k: 'nota', l: 'Notas', full: 1 }];
-    el.innerHTML = `${secH('investigacion', 'Investigación de mercado', 'Valida un producto antes de invertir', '<button class="btn btn-pri" id="nuevo" style="white-space:nowrap">+ Investigación</button>')}
+    el.innerHTML = `${secH('investigacion', 'Investigación de mercado · ' + (pl === 'aliclick' ? 'AliClick' : 'Dropi'), 'Valida un producto antes de invertir en ' + (pl === 'aliclick' ? 'AliClick' : 'Dropi'), '<button class="btn btn-pri" id="nuevo" style="white-space:nowrap">+ Investigación</button>')}
     <div class="tiles">${tile('Investigaciones', todos.length)}${tile('Para probar', todos.filter(x => x.veredicto === 'probar').length)}${tile('Siguen en estudio', todos.filter(x => x.veredicto === 'seguir').length)}${tile('Descartadas', todos.filter(x => x.veredicto === 'no').length)}</div>
     ${chips(fInv, VER, cuenta(todos, 'veredicto'))}
     <div class="card"><h3>Estudios</h3><p class="sub">${L.length ? 'Lo más reciente primero' : 'Anota nicho, público, competencia, precio y ángulos de cada producto que investigues.'}</p>${L.length ? `<div class="list">${L.map(x => `<div class="it"><div class="it-h"><b>${esc(dia(x.fecha))} · ${esc(x.producto)}</b><b>${esc(VER[x.veredicto] || '')}</b></div><div class="it-s">${x.nicho ? esc(x.nicho) + ' · ' : ''}Competencia ${esc((COMP[x.competencia] || '').toLowerCase())}${num(x.precioMercado) ? ' · mercado ' + fmt(x.precioMercado) : ''}${x.publico ? ' · público: ' + esc(x.publico) : ''}</div>${x.problema ? `<div class="it-s">Problema: ${esc(x.problema)}</div>` : ''}${x.angulos ? `<div class="it-s">Ángulos: ${esc(x.angulos)}</div>` : ''}${x.competidores ? `<div class="it-s">Competidores: ${esc(x.competidores)}</div>` : ''}${x.nota ? `<div class="it-s">${esc(x.nota)}</div>` : ''}<div class="it-a" style="margin:0"><button class="btn btn-sm" data-e="${x.id}">Editar</button><button class="btn btn-sm btn-del" data-d="${x.id}">✕</button></div></div>`).join('')}</div>` : ''}</div>`;
-    $('#nuevo').onclick = () => openForm('Nueva investigación', campos(), {}, v => lista('invest').push({ id: uid(), ...v }));
+    $('#nuevo').onclick = () => openForm('Nueva investigación', campos(), {}, v => lista('invest').push({ id: uid(), fuente: pl, ...v }));
     el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fInv = b.dataset.f; render(); });
     el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const x = S.invest.find(y => y.id === b.dataset.e); openForm('Editar investigación', campos(), x, v => Object.assign(x, v)); });
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => confirmDel('¿Eliminar esta investigación?', () => S.invest = S.invest.filter(y => y.id !== b.dataset.d)));

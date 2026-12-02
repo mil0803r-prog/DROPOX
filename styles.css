@@ -833,3 +833,4 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 
 /* Super Radar: Dropi y AliClick tienen su propia pestaña, así que se oculta el selector interno */
 #sr-body #cseg{display:none}
+.sr-pl{margin-bottom:12px}.sr-pl button{padding:9px 22px;font-size:14px}
