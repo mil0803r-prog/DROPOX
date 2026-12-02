@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
     res.status(out.status);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     // Solo se guarda unos segundos lo que sí existe; un «no encontrado» nunca se guarda, para que un producto recién publicado aparezca al instante
-    res.setHeader('Cache-Control', out.status === 200 ? 'public, max-age=0, s-maxage=10, stale-while-revalidate=50' : 'no-store');
+    res.setHeader('Cache-Control', out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600' : 'no-store'); // la página sale de la caché de Vercel (instantánea); los cambios se ven en ~1 minuto
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.send(out.html);
   } catch (e) {

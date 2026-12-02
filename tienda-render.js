@@ -224,7 +224,7 @@ dialog{}@media(max-width:520px){dialog#ped{width:100vw;max-width:100vw;height:10
 <meta name="theme-color" content="${color(d.fondo, '#ffffff')}"><link rel="icon" href="${url(m.favicon || m.logo)}">${canon ? `<link rel="canonical" href="${esc(canon)}">` : ''}
 <meta property="og:type" content="${tipo}"><meta property="og:site_name" content="${esc(m.nombre)}"><meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:locale" content="${esc((cfg.pais || {}).locale || 'es_PE')}">${img ? `<meta property="og:image" content="${url(img)}">` : ''}${canon ? `<meta property="og:url" content="${esc(canon)}">` : ''}<meta name="twitter:card" content="summary_large_image">
 ${prod ? `<meta property="product:price:amount" content="${n(prod.precio)}"><meta property="product:price:currency" content="${esc((cfg.pais || {}).codigo || 'PEN')}">` : ''}
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap"><style>${css(cfg)}</style>`;
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap"></noscript><style>${css(cfg)}</style>`;
   }
   const link = (cfg, p) => (cfg._base || '') + '/' + esc(p.slug);
 
@@ -251,11 +251,14 @@ ${prod ? `<meta property="product:price:amount" content="${n(prod.precio)}"><met
     <div class="grid" id="grid">${lista.length ? lista.map(card).join('') : '<p style="grid-column:1/-1;text-align:center;padding:30px 10px;opacity:.7">Pronto tendremos productos para ti.</p>'}</div>
     ${barraInf(cfg, opt, true)}${pie(cfg, { ed: opt.preview })}</div>
     <script>(function(){var c=document.getElementById('cats');if(!c)return;c.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;c.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#grid .pc').forEach(function(a){a.style.display=!b.dataset.c||a.dataset.c===b.dataset.c?'':'none'})})})();</script>
-    <script>${TW_JS}${CR_JS}</script>
+    <script>${TW_JS}${CR_JS}${PREFETCH_JS}</script>
     ${opt.preview ? '' : pixeles(cfg, 'home')}</body></html>`;
   }
 
   // Ventana de pedido contraentrega (la misma para producto, landing y código)
+  // velocidad: la primera foto se pide antes que todo lo demás y se conecta de antemano con el servidor de las fotos
+  const precargaImg = imgs => { const u = imgs && imgs[0] ? url(imgs[0]) : ''; if (!/^https:\/\//.test(u)) return ''; let o = ''; try { o = new URL(u).origin; } catch (e) {} return (o ? `<link rel="preconnect" href="${esc(o)}" crossorigin>` : '') + `<link rel="preload" as="image" href="${esc(u)}" fetchpriority="high">`; };
+  const PREFETCH_JS = "(function(){var d=document,h={};function pf(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||h[a.href])return;if(a.origin!==location.origin||a.hash&&a.pathname===location.pathname)return;h[a.href]=1;var l=d.createElement('link');l.rel='prefetch';l.href=a.href;d.head.appendChild(l)}d.addEventListener('touchstart',pf,{passive:true});d.addEventListener('mouseover',pf,{passive:true})})();";
   const gOpcDe = cfg => { const g = (cfg.envio || {}).garantiaOpc; return g && g.activa && n(g.precio) > 0 ? g : null; };
   const estiloForm = cfg => (/^colores/i.test(String((cfg.diseno || {}).formulario || '')) ? 'tienda' : 'mi');
   function pedidoHtml(cfg, x) {
@@ -286,7 +289,7 @@ ${prod ? `<meta property="product:price:amount" content="${n(prod.precio)}"><met
   function scriptsPedido(cfg, p, x, imgs, opt) {
     const e = cfg.envio || {}, pais = cfg.pais || {};
     const datos = { t: cfg._slugTienda || '', p: p.slug, pr: x.pr, c2: x.c2, gar: gOpcDe(cfg) ? n(gOpcDe(cfg).precio) : 0, env: e.gratis === false ? n(e.costo) : 0, mon: pais.moneda || 'S/', cod: pais.codigo || 'PEN', prev: !!opt.preview, nom: p.nombre, img: imgs[0] || '', wa: waLink(cfg, p, '', ''), wao: (waPedido(cfg) || {}).tel || '', wam: (waPedido(cfg) || {}).msg || '', wad: (waPedido(cfg) || {}).directo ? 1 : 0 };
-    return `<script>window.__T=${JSON.stringify(datos).replace(/</g, '\\u003c')};</script><script>${clienteProducto()}</script>`;
+    return `<script>window.__T=${JSON.stringify(datos).replace(/</g, '\\u003c')};</script><script>${clienteProducto()}${PREFETCH_JS}</script>`;
   }
 
   // ───────── Producto ─────────
@@ -331,7 +334,7 @@ ${prod ? `<meta property="product:price:amount" content="${n(prod.precio)}"><met
     const barraHtml = barraP.length ? barraGen(cfg, opt, barraP, 'p:basico:barra', (cfg.barra || {}).movProd !== false, ajustesSup(cfg)) : barra(cfg, opt);
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(titulo)}</title><meta name="description" content="${esc(p.kicker || m.lema || titulo)}"><meta name="theme-color" content="${fondo}">${url(m.favicon || m.logo) ? `<link rel="icon" href="${url(m.favicon || m.logo)}">` : ''}${canon ? `<link rel="canonical" href="${esc(canon)}"><meta property="og:url" content="${esc(canon)}">` : ''}
 <meta property="og:type" content="product"><meta property="og:site_name" content="${esc(m.nombre)}"><meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(p.kicker || m.lema || titulo)}"><meta property="og:locale" content="${esc(pais.locale || 'es_PE')}">${imgs[0] ? `<meta property="og:image" content="${url(imgs[0])}"><meta name="twitter:image" content="${url(imgs[0])}">` : ''}<meta name="twitter:card" content="summary_large_image"><meta property="product:price:amount" content="${n(p.precio)}"><meta property="product:price:currency" content="${esc(pais.codigo || 'PEN')}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${fnt}:wght@400;500;600;700;800;900&display=swap"><style>${base}\n${vars}\n${LUMY_CSS}\n${css0.filter(l => /^(\.annbar\.mq|@keyframes mq)/.test(l)).join('\n')}\n${extra}</style></head><body class="has-lpf den-compact"><div class="wrap" id="app" role="main" data-hero="inmersivo">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=${fnt}:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${fnt}:wght@400;500;600;700;800;900&display=swap"></noscript>${precargaImg(imgs)}<style>${base}\n${vars}\n${LUMY_CSS}\n${css0.filter(l => /^(\.annbar\.mq|@keyframes mq)/.test(l)).join('\n')}\n${extra}</style></head><body class="has-lpf den-compact"><div class="wrap" id="app" role="main" data-hero="inmersivo">
 ${barraHtml}
 <div class="buysection"><div class="hero-media"><div class="hero-imm">
 <div class="galshell${imgs.length > 1 ? ' gal-live' : ''}"><div class="gallery" id="offer">${imgs.map((i, k) => `<img${ed(opt, 'p:fotos:imagenes.' + imgIdx[k])} src="${url(i)}" alt="${esc(titulo)} ${k + 1}" ${k ? 'loading="lazy"' : 'loading="eager" fetchpriority="high"'} class="ld">`).join('')}</div>${imgs.length > 1 ? `<div class="gal-count" id="galCount" aria-hidden="true">1 / ${imgs.length}</div><button type="button" class="gal-arr gal-arr-l" id="galPrev" aria-label="Foto anterior">${SV.arrL}</button><button type="button" class="gal-arr gal-arr-r" id="galNext" aria-label="Foto siguiente">${SV.arrR}</button>` : ''}</div>
