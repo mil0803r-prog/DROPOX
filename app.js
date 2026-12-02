@@ -743,6 +743,8 @@ function vAjustes(el) {
   el.innerHTML = `${secH('ajustes', 'Ajustes', 'Impuestos, moneda y respaldo')}
   ${window.Nube ? Nube.cardHtml() : ''}
   ${window.McpAjustes ? McpAjustes.cardHtml() : ''}
+  <div class="card"><h3>Diseño del panel</h3><p class="sub">Elige cómo se ve tu panel. «Estudio» es el diseño nuevo con degradados y menú de vidrio.</p>
+    <div class="seg" id="skinSeg"><button type="button" data-skin-set="estudio" class="${document.documentElement.getAttribute('data-skin') === 'estudio' ? 'on' : ''}">Estudio (nuevo)</button><button type="button" data-skin-set="clasico" class="${document.documentElement.getAttribute('data-skin') === 'estudio' ? '' : 'on'}">Clásico</button></div></div>
   <div class="card"><h3>General</h3><p class="sub">Personaliza tu panel</p>
     <div class="field"><label>Tu nombre (para el saludo)</label><input id="aNom" value="${esc(c.nombre)}" placeholder="Ej. Yosca"></div>
     <div class="field"><label>Tipo de cambio (S/ por US$ 1)</label><input id="aTc" type="number" step="any" inputmode="decimal" value="${c.tc}"></div></div>

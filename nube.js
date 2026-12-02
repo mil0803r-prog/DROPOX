@@ -253,7 +253,7 @@ const Nube = (() => {
     await subir();
     return ls.get(DK) === '1' ? N.estado : '';
   }
-  Object.assign(N, { push, cardHtml, bind, init, token, leerNube, subirYa });
+  Object.assign(N, { push, cardHtml, bind, init, token, leerNube, subirYa, salir });
   return N;
 })();
 window.Nube = Nube;
