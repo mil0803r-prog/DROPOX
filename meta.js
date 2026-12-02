@@ -226,22 +226,14 @@ const Meta = (() => {
     let P = prevT; if (!P && A.importado && prevR) { const pd = (datos.dias || []).filter(z => z.fecha >= prevR[0] && z.fecha <= prevR[1]); P = pd.length ? sumarM(pd) : null; }
     if (P) P.alcance = P.alcance;
     const tipoRes = resDe({ m: T }).t, esRes = k => (k === 'mensajes' ? /mensajes/i.test(tipoRes) : /compras/i.test(tipoRes));
-    const GR = [['Inversión y resultados', ['gasto', 'resultados', 'costo_res', 'mensajes', 'compras', 'costo_compra', 'roas']], ['Alcance y audiencia', ['alcance', 'impresiones', 'frecuencia', 'cpm']], ['Interacción y clics', ['clics_enlace', 'ctr_enlace', 'cpc_enlace', 'visitas_pagina', 'costo_visita', 'agregar_carrito']], ['Video', ['video_3s', 'thruplay']]];
-    const ICO = { gasto: '💸', resultados: '🎯', costo_res: '🏷️', mensajes: '💬', compras: '🛒', costo_compra: '🧾', roas: '📈', alcance: '👥', impresiones: '👁️', frecuencia: '🔁', cpm: '📊', clics_enlace: '🖱️', ctr_enlace: '⚡', cpc_enlace: '💲', visitas_pagina: '🌐', costo_visita: '🏷️', agregar_carrito: '🧺', video_3s: '▶️', thruplay: '🎬' };
-    const SP = { gasto: 'gasto', impresiones: 'impresiones', alcance: 'alcance', clics_enlace: 'clics_enlace', mensajes: 'mensajes', compras: 'compras', thruplay: 'thruplay', video_3s: 'video_3s', visitas_pagina: 'visitas_pagina', agregar_carrito: 'agregar_carrito' };
-    const spark = k => { const ds = (dias || []).map(d => Number(d && d[SP[k]])).filter(x => isFinite(x)); if (!SP[k] || ds.length < 3 || !ds.some(x => x > 0)) return ''; const mx = Math.max(...ds), mn = Math.min(...ds), r = mx - mn || 1, n = ds.length;
-      const pts = ds.map((x, i) => `${(i / (n - 1) * 100).toFixed(1)},${(26 - (x - mn) / r * 22).toFixed(1)}`).join(' ');
-      return `<svg class="mk-sp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,30 ${pts} 100,30" class="mk-fill"/><polyline points="${pts}" pathLength="1"/></svg>`; };
     let idx = 0;
     const tile = ([k, l, g, f, dir]) => {
       const v = g(T), q = calidad(k, v), pv = P ? g(P) : null, ch = cambio(dir, v, pv);
-      return `<div class="t mt-k mk ${q ? 'q-' + q : ''}" style="--i:${idx++}"><div class="mk-h"><span class="mk-ic">${ICO[k] || '•'}</span><small>${l}</small>${q ? `<i class="mk-q" title="${q === 'bien' ? 'Bien' : q === 'medio' ? 'Regular' : 'Mejorar'}"></i>` : ''}</div><b>${f(v, { m: T })}</b>${k === 'resultados' && tipoRes ? `<small class="mt-tipo">${esc(tipoRes)}</small>` : ''}${ch || '<span class="dl">&nbsp;</span>'}${spark(k)}</div>`;
+      return `<div class="t mt-k mk ${q ? 'q-' + q : ''}"><small>${l}</small><b>${f(v, { m: T })}</b>${k === 'resultados' && tipoRes ? `<small class="mt-tipo">${esc(tipoRes)}</small>` : ''}${ch || '<span class="dl">&nbsp;</span>'}</div>`;
     };
     const vis = KPIS.filter(([k, , g, , , opc]) => { if (!opc) return true; if (typeof opc === 'string') { const q = opc.split(':')[1]; return !esRes(q) && (g(T) || 0) > 0; } return (g(T) || 0) > 0; });
-    const usados = new Set(), grupos = GR.map(([t, ks]) => { const L = ks.map(k => vis.find(x => x[0] === k)).filter(Boolean); L.forEach(x => usados.add(x[0])); return L.length ? `<section class="mk-g"><h4>${t}</h4><div class="mk-grid">${L.map(tile).join('')}</div></section>` : ''; }).join('');
-    const resto = vis.filter(x => !usados.has(x[0])), extra = resto.length ? `<section class="mk-g"><h4>Otros</h4><div class="mk-grid">${resto.map(tile).join('')}</div></section>` : '';
     const pr = prevR ? `${f1(prevR[0])} – ${f1(prevR[1])}` : '';
-    return `<div class="mt-kpis2">${grupos}${extra}</div><p class="mt-leyenda"><span class="q-bien">● Bien</span><span class="q-medio">● Regular</span><span class="q-mal">● Mejorar</span>${pr ? `<span>Cambio contra ${pr}</span>` : ''}<button type="button" class="btn btn-sm" id="mmetas">🎯 Ajustar metas</button></p>`;
+    return `<div class="mk-grid">${vis.map(tile).join('')}</div><p class="mt-leyenda"><span class="q-bien">● Bien</span><span class="q-medio">● Regular</span><span class="q-mal">● Mejorar</span>${pr ? `<span>Cambio contra ${pr}</span>` : ''}<button type="button" class="btn btn-sm" id="mmetas">🎯 Ajustar metas</button></p>`;
   }
   function ventanaMetas() {
     const m = S.config.metaMetas || {};
