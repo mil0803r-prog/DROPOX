@@ -165,6 +165,7 @@
     document.addEventListener('keydown', tecla); document.body.appendChild(ov); pintarV();
   }
 
+  const activa = () => vista === 'clases' || (vista === 'tareas' && window.TareasGrupo && TareasGrupo.tab === 'cla');
   let tab = 'prox', ultimo = '', leyendo = false, imgPend = '', filtroQ = 'todos';
   const ve = q => filtroQ === 'todos' || String(q ?? '') === filtroQ || String(q ?? '') === '2';
   // las 3 imágenes grandes de la pantalla (guardadas aparte de las clases)
@@ -213,17 +214,17 @@
       if (f) { if (x.f) f.f = x.f; if (x.h) f.h = x.h; if (x.link) f.link = x.link; if (x.tema) f.tema = x.tema; if (x.p) f.p = x.p; if (x.pago) { f.pago = x.pago; f.monto = x.monto; } Store.save(); }
       ultimo = x.f || x.link ? '✅ Leí la imagen y llené la fecha, hora, tema y link. Revísalos debajo de la imagen.' : 'Leí la imagen pero no encontré fecha ni link. Escríbelos debajo de la imagen.';
     } catch (e) { ultimo = '⚠ ' + (e.message || 'No pude leer la imagen.') + ' Escribe los datos debajo de la imagen.'; }
-    finally { leyendo = false; if (vista === 'clases') render(); }
+    finally { leyendo = false; if (activa()) render(); }
   }
   let _ult = '', _ultT = 0;
   const nuevaImagen = file => reducir(file).then(u => {
     if (u === _ult && Date.now() - _ultT < 5000) return; // evita subir la misma imagen dos veces seguidas
-    _ult = u; _ultT = Date.now(); imgPend = u; ultimo = '📎 Imagen lista. Cuando termines de pegar el texto y el link, toca «Reconocer y agregar».'; if (vista === 'clases') render();
+    _ult = u; _ultT = Date.now(); imgPend = u; ultimo = '📎 Imagen lista. Cuando termines de pegar el texto y el link, toca «Reconocer y agregar».'; if (activa()) render();
   }, e => toast(e.message));
   // pegar (Ctrl+V) o arrastrar una imagen en cualquier parte de la sección
-  document.addEventListener('paste', e => { if (vista !== 'clases' || e.defaultPrevented) return; const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); const t = $('#cl-txt'); if (t) window._clTxt = t.value; nuevaImagen(f); } });
-  document.addEventListener('dragover', e => { if (vista === 'clases' && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-  document.addEventListener('drop', e => { if (vista !== 'clases' || e.defaultPrevented) return; const f = [...(e.dataTransfer && e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); const t = $('#cl-txt'); if (t) window._clTxt = t.value; nuevaImagen(f); } });
+  document.addEventListener('paste', e => { if (!activa() || e.defaultPrevented) return; const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); const t = $('#cl-txt'); if (t) window._clTxt = t.value; nuevaImagen(f); } });
+  document.addEventListener('dragover', e => { if (activa() && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  document.addEventListener('drop', e => { if (!activa() || e.defaultPrevented) return; const f = [...(e.dataTransfer && e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); const t = $('#cl-txt'); if (t) window._clTxt = t.value; nuevaImagen(f); } });
   let agregar = () => {};
   const campos = () => [{ k: 'tema', l: 'Tema', req: 1, full: 1 }, { k: 'f', l: 'Fecha', t: 'date' }, { k: 'h', l: 'Hora', t: 'time' }, { k: 'link', l: 'Link de la clase', full: 1 }, { k: 'n', l: 'Nota (opcional)', full: 1 }];
 
