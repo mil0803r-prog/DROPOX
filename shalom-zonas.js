@@ -12,7 +12,7 @@
   function vista(el) {
     const d = D(), tot = Object.values(d.agencias).reduce((s, n) => s + n, 0), pts = Object.values(d.zonas).reduce((s, L) => s + L.length, 0);
     const tile = (l, v) => `<div class="t"><small>${l}</small><b>${v}</b></div>`;
-    el.innerHTML = `${secH('shalom', 'Públicos por zona', 'Ubicaciones cerca de las agencias Shalom, guardadas para tus anuncios')}
+    el.innerHTML = `${secH('shalom', 'Cobertura', 'Ubicaciones cerca de las agencias Shalom, guardadas para tus anuncios')}
     <div class="tiles">${tile('Agencias', tot)}${tile('Ubicaciones', pts)}${tile('Zonas', ZONAS.length)}${tile('Radio', radio() + ' km')}</div>
     <div class="card"><h3>Radio alrededor de cada agencia</h3><p class="sub">Meta acepta de 1 a 50 km por punto. Las agencias a menos de 5 km una de otra se juntan en un solo punto. Para cada punto individual con radio de 1 km usa la sección Agencias Shalom.</p>
       <div class="row"><div class="field"><label>Radio (km)</label><input id="sz-r" type="number" min="2" max="50" step="1" inputmode="numeric" value="${radio()}"></div></div></div>
