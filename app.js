@@ -337,7 +337,7 @@ function insights(A) {
 const alertasHtml = L => L.length ? L.map(a => `<div class="al"><i class="dot ${a.c}"></i><div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></div>`).join('') : '<div class="empty">Todo en orden. Sin alertas.</div>';
 
 // ───────── Vistas ─────────
-const VIEWS = { tienda: el => window.Tienda && Tienda.vista(el, 'ajustes'), tiendahome: el => window.Tienda && Tienda.vista(el, 'home'), tiendaprod: el => window.Tienda && Tienda.vista(el, 'lista'), whatsapp: el => window.WhatsApp && WhatsApp.vista(el), mensajes: el => window.Mensajes && Mensajes.vista(el), inventario: el => window.Inventario && Inventario.vista(el), dni: el => window.Dni && Dni.vista(el), adminali: el => window.AdminAli && AdminAli.vista(el), clases: el => window.Clases && Clases.vista(el), tareas: el => window.Tareas && Tareas.vista(el), shalomzonas: el => window.ShalomZonas && ShalomZonas.vista(el), dashboard: vDashboard, calculadora: vCalc, pedidos: vPedidos, gastos: vGastos, meta: el => { if (!(window.Meta && Meta.vista(el))) vAdsPlat(el, 'meta'); }, tiktok: el => vAdsPlat(el, 'tiktok'), ads: el => vAdsPlat(el, 'meta'), publicidad: vPublicidad, caza: el => window.Caza && Caza.vista(el, Caza.ultimo || 'dropi'), dlfb: el => window.Descargador && Descargador.vista(el, 'facebook'), dltt: el => window.Descargador && Descargador.vista(el, 'tiktok'), descargar: el => window.Descargador && Descargador.vista(el, 'tiktok'), gdia: el => window.Gdia && Gdia.vista(el), shalom: el => window.Shalom && Shalom.vista(el, 'ag'), shalompro: el => window.Shalom && Shalom.vista(el, 'pro'), prodtiktok: el => window.Caza && Caza.vista(el, 'tiktok'), radar: el => window.Radar && Radar.vista(el), investigacion: el => window.Caza && Caza.vista(el, 'invest'), dropi: el => window.Caza && Caza.vista(el, 'dropi'), aliclick: el => window.Caza && Caza.vista(el, 'aliclick'), proyeccion: vProy, ajustes: vAjustes };
+const VIEWS = { tienda: el => window.Tienda && Tienda.vista(el, 'ajustes'), tiendahome: el => window.Tienda && Tienda.vista(el, 'home'), tiendaprod: el => window.Tienda && Tienda.vista(el, 'lista'), whatsapp: el => window.WhatsApp && WhatsApp.vista(el), mensajes: el => window.Mensajes && Mensajes.vista(el), inventario: el => window.Inventario && Inventario.vista(el), dni: el => window.Dni && Dni.vista(el), adminali: el => window.AdminAli && AdminAli.vista(el), clases: el => window.Clases && Clases.vista(el), tareas: el => window.Tareas && Tareas.vista(el), shalomzonas: el => window.ShalomZonas && ShalomZonas.vista(el), dashboard: vDashboard, calculadora: vCalc, pedidos: vPedidos, gastos: vGastos, meta: el => { if (!(window.Meta && Meta.vista(el))) vAdsPlat(el, 'meta'); }, tiktok: el => vAdsPlat(el, 'tiktok'), ads: el => vAdsPlat(el, 'meta'), publicidad: vPublicidad, caza: el => window.Caza && Caza.vista(el, Caza.ultimo || 'dropi'), dlfb: el => window.Descargador && Descargador.unico(el), dltt: el => window.Descargador && Descargador.unico(el), descargar: el => window.Descargador && Descargador.unico(el), gdia: el => window.Gdia && Gdia.vista(el), shalom: el => window.Shalom && Shalom.vista(el, 'ag'), shalompro: el => window.Shalom && Shalom.vista(el, 'pro'), prodtiktok: el => window.Caza && Caza.vista(el, 'tiktok'), radar: el => window.Radar && Radar.vista(el), investigacion: el => window.Caza && Caza.vista(el, 'invest'), dropi: el => window.Caza && Caza.vista(el, 'dropi'), aliclick: el => window.Caza && Caza.vista(el, 'aliclick'), proyeccion: vProy, ajustes: vAjustes };
 let metrica = 'ventas', tabla = { dia: false, sem: false };
 
 // ── Dashboard por lugar: departamentos y ciudades ──
@@ -806,11 +806,11 @@ const GRUPOS = [
   ['Publicidad', [['meta', 'Meta Ads'], ['tiktok', 'TikTok Ads'], ['publicidad', 'Publicidad']]],
   ['Tienda', [['tienda', 'Landing / Tienda'], ['tiendahome', 'Página principal'], ['tiendaprod', 'Mis productos']]],
   ['Productos', [['radar', 'Radar diario'], ['investigacion', 'Investigación de mercado'], ['caza', 'Caza diaria'], ['prodtiktok', 'Productos TikTok']]],
-  ['Descargadores', [['dlfb', 'Facebook'], ['dltt', 'TikTok']]],
+  ['Descargador', [['descargar', 'Descargador']]],
   ['Aliclik', [['adminali', 'Admin Aliclik']]],
 ];
 const TABS = GRUPOS.flatMap(g => g[1]);
-const NAV_ALIAS = { dropi: 'caza', aliclick: 'caza', descargar: 'dltt' };
+const NAV_ALIAS = { dropi: 'caza', aliclick: 'caza', descargar: 'descargar', dlfb: 'descargar', dltt: 'descargar' };
 let vista = (location.hash || '').slice(1);
 function go(k) {
   vista = VIEWS[k] ? k : 'dashboard';
