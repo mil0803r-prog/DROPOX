@@ -31,17 +31,17 @@
 
   function calc(p) {
     const v = I(), movs = v.movs.filter(m => m.p === p.id), man = movs.reduce((s, m) => s + num(m.c), 0);
-    let desp = 0, res = 0, vend = 0;
+    let desp = 0, res = 0, vend = 0, ruta = 0, agen = 0, entr = 0;
     const d14 = hace(13), vs = p.vars || [], pv = {}; vs.forEach(x => { pv[x.id] = { man: movs.filter(m => m.v === x.id).reduce((a, m) => a + num(m.c), 0), desp: 0, res: 0 }; }); pv.sin = { man: movs.filter(m => !m.v || !vs.some(x => x.id === m.v)).reduce((a, m) => a + num(m.c), 0), desp: 0, res: 0 };
     S.pedidos.forEach(x => {
       if (prodDe(x) !== p) return; const c = num(x.cantidad) || 1, vr = vs.find(z => matchVar(x.variante, z)), b = pv[vr ? vr.id : 'sin'];
-      if (SALIDOS.has(x.estado)) { desp += c; b.desp += c; } else if (x.estado !== 'cancelado' && x.estado !== 'devuelto') { res += c; b.res += c; }
+      if (SALIDOS.has(x.estado)) { desp += c; b.desp += c; if (x.estado === 'enruta') ruta += c; else if (x.estado === 'enagencia') agen += c; else entr += c; } else if (x.estado !== 'cancelado' && x.estado !== 'devuelto') { res += c; b.res += c; }
       if (x.estado !== 'cancelado' && x.fecha >= d14) vend += c;
     });
     Object.values(pv).forEach(b => { b.fisico = b.man - b.desp; b.disp = b.fisico - b.res; });
     const fisico = man - desp, disp = fisico - res, porDia = vend / 14, dias = porDia > 0 && disp > 0 ? disp / porDia : null;
     const min = num(p.minimo), est = disp <= 0 ? 'agotado' : disp <= min ? 'bajo' : 'ok';
-    return { man, desp, res, fisico, disp, vend, porDia, dias, est, min, pv };
+    return { man, desp, ruta, agen, entr, res, fisico, disp, vend, porDia, dias, est, min, pv };
   }
   const todos = () => I().prods.map(p => ({ p, c: calc(p) }));
   const sinEnlazar = () => S.pedidos.filter(x => x.estado !== 'cancelado' && !prodDe(x));
@@ -96,13 +96,16 @@
 
   function prodHtml() {
     const R = resumen(), L = filas(), sn = sinEnlazar();
-    const valorVenta = todos().reduce((s, x) => s + Math.max(x.c.fisico, 0) * num(x.p.precio), 0), unid = todos().reduce((s, x) => s + Math.max(x.c.fisico, 0), 0), resv = todos().reduce((s, x) => s + x.c.res, 0);
+    const valorVenta = todos().reduce((s, x) => s + Math.max(x.c.fisico, 0) * num(x.p.precio), 0), unid = todos().reduce((s, x) => s + Math.max(x.c.fisico, 0), 0), resv = todos().reduce((s, x) => s + x.c.res, 0), enRuta = todos().reduce((s, x) => s + x.c.ruta, 0), enAgen = todos().reduce((s, x) => s + x.c.agen, 0), entregU = todos().reduce((s, x) => s + x.c.entr, 0), nRuta = S.pedidos.filter(x => x.estado === 'enruta').length, nAgen = S.pedidos.filter(x => x.estado === 'enagencia').length;
     const nombresSn = [...new Set(sn.map(x => x.producto))];
     return `<div class="tiles">
       ${tile('Productos', R.n, `${n1(unid)} unidades en stock`, 'azul')}
       ${tile('Valor a costo', fmt(R.valor), 'lo que tienes invertido', 'morado')}
       ${tile('Valor a precio', fmt(valorVenta), `utilidad bruta ${fmt(valorVenta - R.valor)}`, 'verde')}
       ${tile('Reservado', n1(resv), 'en pedidos por despachar', 'turq')}
+      ${tile('Despachados (en ruta)', n1(enRuta), `${nRuta} pedido${nRuta === 1 ? '' : 's'} ya salieron`, enRuta ? 'azul' : 'gris')}
+      ${tile('En agencia', n1(enAgen), `${nAgen} pedido${nAgen === 1 ? '' : 's'} esperando al cliente`, enAgen ? 'ambar' : 'gris')}
+      ${tile('Entregados', n1(entregU), 'unidades ya entregadas', entregU ? 'verde' : 'gris')}
       ${tile('Stock bajo', R.bajos, 'por reponer pronto', R.bajos ? 'ambar' : 'gris')}
       ${tile('Agotados', R.agot, 'no alcanzan para nuevos pedidos', R.agot ? 'rojo' : 'gris')}</div>
     ${sn.length ? `<div class="card iv-sin"><b>⚠ ${sn.length} pedido${sn.length > 1 ? 's' : ''} no están enlazados a un producto del inventario</b><p class="sub">${nombresSn.slice(0, 6).map(esc).join(' · ')}${nombresSn.length > 6 ? ' …' : ''}</p><button class="btn btn-pri btn-sm" id="iv-crear">Crear productos desde mis pedidos</button></div>` : ''}
@@ -110,11 +113,11 @@
       <div class="seg" id="iv-f">${[['', 'Todos'], ['agotado', 'Agotados'], ['bajo', 'Stock bajo'], ['ok', 'OK']].map(([k, l]) => `<button data-f="${k}" class="${fe === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <button class="btn btn-sm" id="iv-csv">⬇ Exportar</button></div>
     ${I().cats.length ? `<div class="chips" id="iv-c"><button class="chip ${fc === '' ? 'on' : ''}" data-c="">Todas las categorías</button>${I().cats.map(c => `<button class="chip ${fc === c.id ? 'on' : ''}" data-c="${c.id}">${esc(c.nombre)}<i>${I().prods.filter(p => p.cat === c.id).length}</i></button>`).join('')}</div>` : ''}
-    ${L.length ? `<div class="card tw"><table class="iv-t"><thead><tr><th>Producto</th><th class="num">Físico</th><th class="num">Reservado</th><th class="num">Disponible</th><th class="num">Mínimo</th><th class="num">Vende/día</th><th class="num">Alcanza</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead><tbody>
-      ${L.map(({ p, c }) => `<tr><td><b>${esc(p.nombre)}</b> ${catDe(p) ? `<span class="iv-cat">${esc(catDe(p).nombre)}</span>` : ''}<br><small>${esc([p.sku, p.prov].filter(Boolean).join(' · '))}</small>${(p.vars || []).length ? `<div class="iv-vs">${p.vars.map(x => { const b = c.pv[x.id]; return `<span class="iv-v ${b.disp <= 0 ? 'cero' : ''}">${esc(x.label)}: <b>${n1(b.disp)}</b></span>`; }).join('')}${(c.pv.sin.man || c.pv.sin.res || c.pv.sin.desp) ? `<span class="iv-v" title="Pedidos o movimientos sin variante">Sin variante: <b>${n1(c.pv.sin.disp)}</b></span>` : ''}</div>` : ''}${Object.entries(p.av || {}).filter(([, x]) => x).length ? `<div class="iv-av">${Object.entries(p.av).filter(([, x]) => x).map(([k, x]) => esc(k + ': ' + x)).join(' · ')}</div>` : ''}</td><td class="num">${n1(c.fisico)}</td><td class="num">${n1(c.res)}</td><td class="num"><b class="${c.disp <= 0 ? 'neg' : ''}">${n1(c.disp)}</b></td><td class="num">${n1(c.min)}</td><td class="num">${c.porDia ? n1(c.porDia) : '—'}</td><td class="num">${c.dias === null ? '—' : Math.round(c.dias) + ' días'}</td><td class="num">${fmt(Math.max(c.fisico, 0) * num(p.costo))}</td><td>${bdg(c.est)}</td>
+    ${L.length ? `<div class="card tw"><table class="iv-t"><thead><tr><th>Producto</th><th class="num">Físico</th><th class="num">Reservado</th><th class="num">En ruta</th><th class="num">En agencia</th><th class="num">Disponible</th><th class="num">Mínimo</th><th class="num">Vende/día</th><th class="num">Alcanza</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${L.map(({ p, c }) => `<tr><td><b>${esc(p.nombre)}</b> ${catDe(p) ? `<span class="iv-cat">${esc(catDe(p).nombre)}</span>` : ''}<br><small>${esc([p.sku, p.prov].filter(Boolean).join(' · '))}</small>${(p.vars || []).length ? `<div class="iv-vs">${p.vars.map(x => { const b = c.pv[x.id]; return `<span class="iv-v ${b.disp <= 0 ? 'cero' : ''}">${esc(x.label)}: <b>${n1(b.disp)}</b></span>`; }).join('')}${(c.pv.sin.man || c.pv.sin.res || c.pv.sin.desp) ? `<span class="iv-v" title="Pedidos o movimientos sin variante">Sin variante: <b>${n1(c.pv.sin.disp)}</b></span>` : ''}</div>` : ''}${Object.entries(p.av || {}).filter(([, x]) => x).length ? `<div class="iv-av">${Object.entries(p.av).filter(([, x]) => x).map(([k, x]) => esc(k + ': ' + x)).join(' · ')}</div>` : ''}</td><td class="num">${n1(c.fisico)}</td><td class="num">${n1(c.res)}</td><td class="num">${c.ruta ? n1(c.ruta) : '—'}</td><td class="num">${c.agen ? n1(c.agen) : '—'}</td><td class="num"><b class="${c.disp <= 0 ? 'neg' : ''}">${n1(c.disp)}</b></td><td class="num">${n1(c.min)}</td><td class="num">${c.porDia ? n1(c.porDia) : '—'}</td><td class="num">${c.dias === null ? '—' : Math.round(c.dias) + ' días'}</td><td class="num">${fmt(Math.max(c.fisico, 0) * num(p.costo))}</td><td>${bdg(c.est)}</td>
         <td class="iv-ac"><button class="btn btn-sm btn-pri" data-in="${p.id}">+ Entrada</button><button class="btn btn-sm" data-mv="${p.id}">Salida</button><button class="btn btn-sm" data-aj="${p.id}">Contar</button><button class="btn btn-sm" data-h="${p.id}">Historial</button><button class="btn btn-sm" data-e="${p.id}">Editar</button><button class="btn btn-sm" data-d="${p.id}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`
       : `<div class="empty">${I().prods.length ? 'Ningún producto coincide con el filtro.' : 'Aún no hay productos. Toca «+ Producto», o «Crear productos desde mis pedidos» si ya tienes pedidos.'}</div>`}
-    <p class="note">Cómo cuenta el stock: <b>Físico</b> = entradas − salidas − pedidos que ya salieron (En ruta, En agencia, Entregado). <b>Reservado</b> = pedidos por despachar. <b>Disponible</b> = físico − reservado. Los devueltos y cancelados vuelven solos al stock.</p>`;
+    <p class="note">Cómo cuenta el stock: <b>Físico</b> = entradas − salidas − pedidos que ya salieron (En ruta, En agencia, Entregado). <b>Reservado</b> = pedidos por despachar. <b>En ruta</b> y <b>En agencia</b> = unidades de pedidos que ya salieron y todavía no se entregan (ya no están en tu almacén). <b>Disponible</b> = físico − reservado. Los devueltos y cancelados vuelven solos al stock.</p>`;
   }
 
   function movsHtml() {
