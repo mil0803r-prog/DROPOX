@@ -34,8 +34,10 @@
     let desp = 0, res = 0, vend = 0, ruta = 0, agen = 0, entr = 0;
     const d14 = hace(13), vs = p.vars || [], pv = {}; vs.forEach(x => { pv[x.id] = { man: movs.filter(m => m.v === x.id).reduce((a, m) => a + num(m.c), 0), desp: 0, res: 0 }; }); pv.sin = { man: movs.filter(m => !m.v || !vs.some(x => x.id === m.v)).reduce((a, m) => a + num(m.c), 0), desp: 0, res: 0 };
     S.pedidos.forEach(x => {
-      if (prodDe(x) !== p) return; const c = num(x.cantidad) || 1, vr = vs.find(z => matchVar(x.variante, z)), b = pv[vr ? vr.id : 'sin'];
-      if (SALIDOS.has(x.estado)) { desp += c; b.desp += c; if (x.estado === 'enruta') ruta += c; else if (x.estado === 'enagencia') agen += c; else entr += c; } else if (x.estado !== 'cancelado' && x.estado !== 'devuelto') { res += c; b.res += c; }
+      if (prodDe(x) !== p) return; const c = num(x.cantidad) || 1;
+      // un pedido puede traer dos colores («Rojo + Negro»): la cantidad se reparte entre ellos (con 2 unidades, 1 de cada color)
+      const ps = String(x.variante || '').split('+').map(t => t.trim()).filter(Boolean), reparto = (ps.length > 1 ? ps : [x.variante]).map((t, i, a) => { const vr = vs.find(z => matchVar(t, z)); return [pv[vr ? vr.id : 'sin'], a.length > 1 ? Math.floor(c / a.length) + (i < c % a.length ? 1 : 0) : c]; });
+      if (SALIDOS.has(x.estado)) { desp += c; reparto.forEach(([b, n]) => { b.desp += n; }); if (x.estado === 'enruta') ruta += c; else if (x.estado === 'enagencia') agen += c; else entr += c; } else if (x.estado !== 'cancelado' && x.estado !== 'devuelto') { res += c; reparto.forEach(([b, n]) => { b.res += n; }); }
       if (x.estado !== 'cancelado' && x.fecha >= d14) vend += c;
     });
     Object.values(pv).forEach(b => { b.fisico = b.man - b.desp; b.disp = b.fisico - b.res; });

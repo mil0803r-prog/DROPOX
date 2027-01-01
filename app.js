@@ -287,11 +287,17 @@ function openForm(title, fields, vals, onSave) {
     if (fd.t === 'select') inp = `<select name="${fd.k}" style="width:100%">${Object.entries(fd.opts).map(([k, l]) => `<option value="${esc(k)}" ${k == v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     else if (fd.t === 'area') inp = `<textarea name="${fd.k}" rows="${fd.rows || 10}" ${fd.req ? 'required' : ''} style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:14px/1.5 inherit;resize:vertical;white-space:pre-wrap">${esc(v)}</textarea>`;
     else if (fd.t === 'dias') inp = `<div style="display:flex;flex-wrap:wrap;gap:10px 14px">${[[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']].map(([n, l]) => `<label class="chk"><input type="checkbox" name="${fd.k}__${n}" ${(Array.isArray(v) ? v : []).includes(n) ? 'checked' : ''}> ${l}</label>`).join('')}</div>`;
+    else if (fd.t === 'colores') { const sel = String(v || '').split('+').map(t => t.trim()).filter(Boolean); inp = `<input name="${fd.k}" type="text" value="${esc(v)}" placeholder="Escribe un color o elige hasta 2" autocomplete="off"><div class="pd-cols" data-cols="${fd.k}">${(fd.list || []).map(x => `<button type="button" class="pd-cc ${sel.includes(x) ? 'on' : ''}" data-c="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="note">Toca hasta <b>2 colores</b>: el pedido queda como «Color 1 + Color 2».</div>`; }
     else if (fd.t === 'check') inp = `<label class="chk"><input type="checkbox" name="${fd.k}" ${v ? 'checked' : ''}> ${esc(fd.l)}</label>`;
     else inp = `<input name="${fd.k}" type="${fd.t || 'text'}" ${fd.t === 'number' ? 'step="any" min="0" inputmode="decimal"' : ''} value="${esc(v)}" ${fd.req ? 'required' : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>` + (fd.list ? `<datalist id="dl-${fd.k}">${fd.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : '');
     return `<div class="field" style="${fd.full ? 'grid-column:1/-1' : ''}">${fd.t === 'check' ? '' : `<label>${esc(fd.l)}</label>`}${inp}</div>`;
   }).join('')}</div><div class="dlg-foot"><button type="button" class="btn" id="dlgCancel">Cancelar</button><button class="btn btn-pri" value="ok">Guardar</button></div>`;
   $('#dlgCancel').onclick = () => d.close();
+  f.querySelectorAll('.pd-cols').forEach(box => {
+    const inp = f.elements[box.dataset.cols], pintar = () => { const sel = inp.value.split('+').map(t => t.trim()).filter(Boolean); box.querySelectorAll('.pd-cc').forEach(b => b.classList.toggle('on', sel.includes(b.dataset.c))); };
+    box.onclick = e => { const b = e.target.closest('.pd-cc'); if (!b) return; let sel = inp.value.split('+').map(t => t.trim()).filter(Boolean); const c = b.dataset.c; if (sel.includes(c)) sel = sel.filter(t => t !== c); else { sel.push(c); if (sel.length > 2) sel.shift(); } inp.value = sel.join(' + '); pintar(); };
+    inp.oninput = pintar;
+  });
   f.onsubmit = e => {
     e.preventDefault(); const out = {};
     fields.forEach(fd => { if (fd.t === 'dias') { out[fd.k] = [1, 2, 3, 4, 5, 6, 0].filter(n => f.elements[fd.k + '__' + n].checked); return; } const el = f.elements[fd.k]; out[fd.k] = fd.t === 'check' ? el.checked : fd.t === 'number' ? num(el.value) : el.value.trim(); });
@@ -423,7 +429,7 @@ const campoPed = p0 => [
   { k: 'fecha', l: 'Fecha', t: 'date', def: hoy(), req: 1 },
   { k: 'estado', l: 'Estado', t: 'select', opts: ESTADOS, def: 'pendiente' },
   { k: 'producto', l: 'Producto', req: 1, full: 1, list: [...new Set([...(window.Inventario ? Inventario.nombresInv() : []), ...S.pedidos.map(p => p.producto)])] },
-  { k: 'variante', l: 'Color / variante', full: 1, list: window.Inventario ? Inventario.variantes(p0 && p0.producto) : [] },
+  { k: 'variante', l: 'Color / variante (hasta 2 colores)', t: 'colores', full: 1, list: window.Inventario ? Inventario.variantes(p0 && p0.producto) : [] },
   { k: 'cliente', l: 'Cliente' }, { k: 'telefono', l: 'Teléfono', t: 'tel' },
   { k: 'ciudad', l: 'Departamento / ciudad', list: [...new Set(S.pedidos.map(p => p.ciudad))] }, { k: 'distrito', l: 'Distrito' }, { k: 'agencia', l: 'Agencia / dirección de entrega', full: 1 }, { k: 'canal', l: 'Canal (Tienda, WhatsApp…)' },
   { k: 'cantidad', l: 'Cantidad', t: 'number', def: 1 }, { k: 'precio', l: 'Precio venta unit. (S/)', t: 'number' },

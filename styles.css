@@ -854,3 +854,8 @@ body.wa-full .wa+.note,body.wa-full #view>p.note{display:none}
 html .mk.t,html[data-skin=estudio] .mk.t{border:2px solid var(--cm);background:var(--tile)}
 html[data-skin=estudio] .mk.t{background:var(--card)}
 .mk.t>b,.mk.q-bien>b,.mk.q-medio>b,.mk.q-mal>b{color:var(--ink)!important}
+
+.pd-cols{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pd-cc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.pd-cc:hover{border-color:var(--acc)}
+.pd-cc.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 6px 14px -8px var(--acc)}
