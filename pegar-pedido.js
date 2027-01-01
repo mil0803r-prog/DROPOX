@@ -6,11 +6,13 @@
   // color o variante: «color: dorado», una variante de tu inventario o un color común dentro del mensaje
   const COLORES = ['negro', 'blanco', 'dorado', 'plateado', 'rosa', 'rojo', 'azul', 'verde', 'morado', 'gris', 'beige', 'marron', 'celeste', 'amarillo', 'naranja', 'turquesa', 'lila', 'crema', 'vino', 'fucsia'];
   const colorDe = txt => {
-    const n = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const inv = window.Inventario && Inventario.variantes ? Inventario.variantes().sort((a, b) => b.length - a.length) : [];
-    const v = inv.find(l => n.includes(l.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))); if (v) return v;
-    const m = n.match(/(?:color|colour|variante|modelo)\s*[:\-]?\s*([a-z]+(?:\s+[a-z]+)?)/); if (m && m[1] && !/^(de|del|que)$/.test(m[1])) { const w = m[1].trim(); const c = COLORES.find(x => w.startsWith(x)); if (c) return w.charAt(0).toUpperCase() + w.slice(1); }
-    const c = COLORES.find(x => new RegExp('\\b' + x + '\\b').test(n)); return c ? c.charAt(0).toUpperCase() + c.slice(1) : '';
+    const quitar = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let n = quitar(String(txt || '')); const hall = [];
+    const inv = window.Inventario && Inventario.variantes ? Inventario.variantes().slice().sort((a, b) => b.length - a.length) : [];
+    inv.forEach(l => { const k = quitar(l); if (!k) return; const i = n.indexOf(k); if (i >= 0) { hall.push([i, l]); n = n.slice(0, i) + ' '.repeat(k.length) + n.slice(i + k.length); } });
+    COLORES.forEach(x => { const m = new RegExp('\\b' + x + '\\b').exec(n); if (m) hall.push([m.index, x.charAt(0).toUpperCase() + x.slice(1)]); });
+    const vistos = new Set(), lista = hall.sort((p, q) => p[0] - q[0]).map(h => h[1]).filter(l => { const k = l.toLowerCase(); if (vistos.has(k)) return false; vistos.add(k); return true; });
+    return lista.slice(0, 2).join(' + ');   // hasta 2 colores: «Rojo + Negro»
   };
   // ── Agencias Shalom: elige sola la que coincide con el distrito, provincia, departamento o dirección ──
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();

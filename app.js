@@ -493,7 +493,7 @@ function vPedidos(el) {
   el.querySelectorAll('.pd-col').forEach(cl => { cl.ondragover = e => { e.preventDefault(); cl.classList.add('sobre'); }; cl.ondragleave = () => cl.classList.remove('sobre'); cl.ondrop = e => { e.preventDefault(); cl.classList.remove('sobre'); const p = P(e.dataTransfer.getData('text/plain')); if (p && p.estado !== cl.dataset.col) { p.estado = cl.dataset.col; Store.save(); render(); } }; });
 }
 function exportCSV() {
-  const h = ['fecha', 'estado', 'producto', 'cliente', 'telefono', 'ciudad', 'distrito', 'agencia', 'canal', 'cantidad', 'precio', 'costo', 'flete', 'otros', 'utilidad'];
+  const h = ['fecha', 'estado', 'producto', 'variante', 'cliente', 'telefono', 'ciudad', 'distrito', 'agencia', 'canal', 'cantidad', 'precio', 'costo', 'flete', 'otros', 'utilidad'];
   const rows = S.pedidos.map(p => h.map(k => k === 'utilidad' ? utilPedido(p).toFixed(2) : k === 'distrito' ? distritoDe(p) : `"${String(p[k] ?? '').replace(/"/g, '""')}"`).join(','));
   descargar('pedidos.csv', '﻿' + h.join(',') + '\n' + rows.join('\n'), 'text/csv');
 }
